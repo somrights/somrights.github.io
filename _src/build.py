@@ -42,6 +42,11 @@ def pic(d):
     k=d.get('photo') if d.get('photo') in PH else PD.get(d['cat']) or ('muqdisho' if d.get('focus') else 'qm');return PH[k]
 def img(p,w): return p[0] if p[0].startswith('/img/') else 'https://commons.wikimedia.org/wiki/Special:FilePath/'+quote(p[0])+f'?width={w}'
 full=lambda u:B[:-1]+u if u.startswith('/') else u
+# rule set by the site's owner, 24 Dec 2026: never the same picture on two stories
+_u={}
+for d in A: _u.setdefault(pic(d)[0],[]).append(d['id'])
+_u={k:v for k,v in _u.items() if len(v)>1}
+if _u: sys.exit('STOP: the same picture is on more than one story. Give each its own "pic", then build again:\n'+'\n'.join(k+' -> '+', '.join(v) for k,v in _u.items()))
 LOGO=re.search(r"STAR='(.*?)';",t).group(1);ICO=re.search(r'<link rel="icon"[^>]*>',t).group(0)
 MS='Jannaayo Febraayo Maarso Abriil Maajo Juun Luulyo Agoosto Sebtembar Oktoobar Nofembar Desembar'.split();ME='January February March April May June July August September October November December'.split()
 C=dict(so=dict(news='Warar',rights='Xuquuq',social='Social Media',sports='Ciyaaraha',business='Ganacsi',health='Caafimaad',environment='Deegaan',technology='Tiknoolajiyad',community='Bulsho',opinion='Aragti'),en=dict(news='News',rights='Rights',social='Social Media',sports='Sports',business='Business',health='Health',environment='Environment',technology='Technology',community='Community',opinion='Opinion'))
