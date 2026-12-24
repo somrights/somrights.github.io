@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+# python3 build.py <articles.jsonl> <template.txt> <outdir>   settings in site.json next to this file
+import sys,json,re,html,os,shutil,datetime,zoneinfo,base64
+from urllib.parse import quote
+src,tpl,out=sys.argv[1:4];HERE=os.path.dirname(os.path.abspath(__file__));CF=json.load(open(HERE+'/site.json'));B=CF['base'].rstrip('/')+'/'
+e=lambda x:html.escape(str(x),quote=True);TZ=zoneinfo.ZoneInfo('Europe/Zurich');t=open(tpl,encoding='utf-8').read()
+def js(name,close):
+    i=t.index('const '+name+'=')+len('const '+name+'=');return json.JSONDecoder().raw_decode(re.sub(r',\s*}$','}',t[i:]) if 0 else t[i:])[0]
+def ph():
+    i=t.index('const PH={')+9;s=t[i:t.index('\n',i)].rstrip().rstrip(';');return json.loads(re.sub(r',\s*}$','}',s))
+PH=ph();GL=js('GL',']')
+A=[];CATS=('news','rights','sports','business','technology','health','environment','social','community','opinion')
+for l in open(src,encoding='utf-8'):
+    if not l.strip(): continue
+    x=json.loads(l);d=dict(x['data']);d['id']=x['id'];d['media']=[]
+    assert d.get('date') and d.get('cat') in CATS,d['id']
+    for k in('title','body','why','slug'):
+        if isinstance(d.get(k),dict): d[k]={a:b for a,b in d[k].items() if a in('so','en')}
+    assert d.get('srcs') or d['cat']=='opinion','no source: '+d['id']
+    A.append(d)
+A.sort(key=lambda d:-d['date']);assert A,'no articles'
+def slug(d,l):
+    s=(d.get('slug') or {}).get(l) or d['id'];return re.sub(r'[^a-z0-9]+','-',s.lower()).strip('-')
+seen=set()
+for d in A:
+    d['p']={}
+    for l in('so','en'):
+        if d['title'].get(l) and d['body'].get(l):
+            n=f'{l}/{slug(d,l)}.html';assert n not in seen,'duplicate '+n;seen.add(n);d['p'][l]=n
+for x in('so','en','img'): shutil.rmtree(os.path.join(out,x),ignore_errors=True);os.makedirs(os.path.join(out,x))
+W=lambda n,s:open(os.path.join(out,n),'w',encoding='utf-8').write(s)
+# supplied portraits become ordinary files
+for k,p in PH.items():
+    m=re.match(r'data:image/(\w+);base64,(.+)',p[0],re.S)
+    if m:
+        from PIL import Image;import io
+        fn=f'img/{k}.jpg';Image.open(io.BytesIO(base64.b64decode(m[2]))).convert('RGB').save(os.path.join(out,fn),'JPEG',quality=82,optimize=True,progressive=True);t=t.replace(p[0],'/'+fn);p[0]='/'+fn
+PD=dict(social='taleefan',technology='server',health='daawo',sports='garoonka',environment='shabeelle',community='bakaaraha',business='dekedda',rights='qm')
+def pic(d):
+    p=d.get('pic')
+    if isinstance(p,list) and len(p)==6 and all(isinstance(x,str) and x for x in p) and re.match(r'https://creativecommons\.org/[\w./-]+$',p[5]): return p
+    k=d.get('photo') if d.get('photo') in PH else PD.get(d['cat']) or ('muqdisho' if d.get('focus') else 'qm');return PH[k]
+def img(p,w): return p[0] if p[0].startswith('/img/') else 'https://commons.wikimedia.org/wiki/Special:FilePath/'+quote(p[0])+f'?width={w}'
+full=lambda u:B[:-1]+u if u.startswith('/') else u
+LOGO=re.search(r"STAR='(.*?)';",t).group(1);ICO=re.search(r'<link rel="icon"[^>]*>',t).group(0)
+MS='Jannaayo Febraayo Maarso Abriil Maajo Juun Luulyo Agoosto Sebtembar Oktoobar Nofembar Desembar'.split();ME='January February March April May June July August September October November December'.split()
+C=dict(so=dict(news='Warar',rights='Xuquuq',social='Social Media',sports='Ciyaaraha',business='Ganacsi',health='Caafimaad',environment='Deegaan',technology='Tiknoolajiyad',community='Bulsho',opinion='Aragti'),en=dict(news='News',rights='Rights',social='Social Media',sports='Sports',business='Business',health='Health',environment='Environment',technology='Technology',community='Community',opinion='Opinion'))
+X=dict(so=dict(home='Bogga hore',by='Waxaa diyaarisay Som Rights',pub='La daabacay',fp='Sawir hore',cr='Sawirka',perm='Sawirka waxaa loo isticmaalay oggolaansho',cp='Nuqul link-ga',cpd='Waa la nuqulay ✓',gl='Sharaxaadda erayada',more='Warar kale',why='Maxay Soomaalida u khusaysaa?',all='Dhammaan wararka',ot='Read in English',ct='Nala soo xiriir'),en=dict(home='Home',by='Prepared by Som Rights',pub='Published',fp='File photo',cr='Photo',perm='Photo used with permission',cp='Copy link',cpd='Copied ✓',gl='What the words mean',more='More stories',why='Why it matters to Somalis',all='All stories',ot='Af Soomaali ku akhri',ct='Contact'))
+def day(ms,l,tm=True):
+    x=datetime.datetime.fromtimestamp(ms/1000,TZ);return f"{x.day} {(MS if l=='so' else ME)[x.month-1]} {x.year}"+(x.strftime(', %H:%M') if tm else '')
+NH=re.compile(r'[.,;:]$|^\d+\. |\d:\d\d')
+def body(d,l):
+    r=''
+    for i,p in enumerate(q for q in re.split(r'\n\s*\n',d['body'][l].strip()) if q.strip()):
+        k=p.find('\n')
+        if 0<k<90 and not NH.search(p[:k]): r+=f'<h2>{e(p[:k])}</h2>';p=p[k+1:]
+        r+='<p>'+'<br>'.join(e(y) for y in p.split('\n'))+'</p>'
+        if i==0 and d.get('stats'): r+='<div class="st">'+''.join(f"<div><b>{e(s.get('n_en') if l=='en' and s.get('n_en') else s['n'])}</b><span>{e(s.get(l,''))}</span></div>" for s in d['stats'])+'</div>'
+    q=(d.get('steps') or {}).get(l)
+    if q: r+=f"<aside class=\"gl\"><h2>{e((d['steps'].get('t') or {}).get(l,''))}</h2><ol>"+''.join(f'<li>{e(x)}</li>' for x in q)+'</ol></aside>'
+    return r
+def glo(d,l):
+    if d['cat']=='opinion': return ''
+    x=0 if l=='so' else 1;b=' '+d['title'][l]+' '+d['body'][l]+' ';f=[]
+    for g in GL:
+        m=re.search(r'(?:^|[^A-Za-z])'+re.escape(g[x])+r'(?![A-Za-z])',b)
+        if m:f.append((m.start(),g))
+    f=[g for _,g in sorted(f,key=lambda z:z[0])[:7]]
+    return f'<aside class="gl"><h2>{X[l]["gl"]}</h2><dl>'+''.join(f'<dt>{e(g[x][0].upper()+g[x][1:])}</dt><dd>{e(g[x+2])}</dd>' for g in f)+'</dl></aside>' if f else ''
+CSS='''*{box-sizing:border-box}body{margin:0;font:18px/1.65 "Libre Franklin",Arial,sans-serif;color:#0e1116;background:#fff}a{color:#0a5cb0}header{background:#b8001c;position:sticky;top:0;z-index:5}header div{max-width:760px;margin:auto;padding:9px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}header a{color:#fff;text-decoration:none;font-size:15px;font-weight:700;min-height:44px;display:inline-flex;align-items:center}header a.b{gap:10px;font:800 24px "Source Serif 4",Georgia,serif}header i{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#fff}header svg{height:28px}main{max-width:760px;margin:auto;padding:20px 16px 48px}.k{display:inline-block;background:#b8001c;color:#fff;font-size:14px;font-weight:700;padding:5px 11px;text-decoration:none}h1{font:800 clamp(28px,7vw,42px)/1.2 "Source Serif 4",Georgia,serif;margin:14px 0 16px;text-wrap:balance}.m{border-block:1px solid #d9d4ca;padding:12px 0;font-size:15px;line-height:1.5}figure{margin:20px 0}figure img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;background:#efe9df}figure img.em{aspect-ratio:5/4;object-position:50% 0}figcaption{font-size:14px;line-height:1.5;color:#5b6068;margin-top:8px}article h2,.r h2{font-size:21px;line-height:1.3;margin:28px 0 2px}article h2+p{margin-top:4px}.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0}.st div{background:#b8001c;color:#fff;border-radius:10px;padding:14px 16px}.st b{display:block;font-size:26px;line-height:1.2}.st span{font-size:15px;line-height:1.4;display:block;margin-top:6px}.gl{background:#f0eae0;border-radius:10px;padding:16px 18px;margin:30px 0}.gl h2{margin:0 0 6px;font:800 20px "Source Serif 4",Georgia,serif}.gl dl{margin:0}.gl dt{font-weight:700;margin-top:10px}.gl dd{margin:0;font-size:16.5px;line-height:1.5}.s{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0}.s a,.s button{min-height:46px;padding:10px 16px;border:1.5px solid #c9c3b7;border-radius:8px;font:700 15.5px "Libre Franklin",Arial,sans-serif;color:#0e1116;background:none;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}.s a.w{background:#b8001c;border-color:#b8001c;color:#fff}.r a.c{display:grid;grid-template-columns:1fr 32%;gap:14px;align-items:center;padding:16px 0;border-top:1px solid #d9d4ca;color:inherit;text-decoration:none;font:700 18px/1.3 "Source Serif 4",Georgia,serif}.r img{width:100%;aspect-ratio:5/4;object-fit:cover;object-position:50% 20%;border-radius:8px;background:#efe9df}.r small{display:block;font:400 14px "Libre Franklin",Arial,sans-serif;color:#5b6068;margin-top:6px}footer{background:#17181a;color:#c3c5c9;padding:28px 16px;font-size:15px}footer div{max-width:760px;margin:auto}footer a{color:#fff;margin-right:18px;display:inline-block;padding:6px 0}a:focus-visible,button:focus-visible{outline:3px solid #0a5cb0;outline-offset:2px}'''
+NO='<meta name="robots" content="noindex">' if CF.get('noindex') else ''
+FONT='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,700;8..60,800&display=swap">'
+def page(l,title,desc,url,head,main,alt=''):
+    return f'<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} – Som Rights</title><meta name="description" content="{e(desc)}">{NO}<link rel="canonical" href="{e(url)}">{ICO}{head}{FONT}<style>{CSS}</style></head><body><header><div><a class="b" href="/"><i>{LOGO}</i>Som Rights</a>{alt}</div></header><main>{main}</main><footer><div><p><a href="/">{X[l]["home"]}</a><a href="/{l}/">{X[l]["all"]}</a><a href="mailto:Somrights.contact@gmail.com">{X[l]["ct"]}</a></p><p>© 2026 Som Rights Media. All rights reserved.</p></div></footer></body></html>'
+card=lambda d,l:f'<a class="c" href="/{d["p"][l]}"><span>{e(d["title"][l])}<small>{C[l][d["cat"]]} · {day(d["date"],l,False)}</small></span><img loading="lazy" referrerpolicy="no-referrer" alt="" src="{e(img(pic(d),400))}"></a>'
+for n,d in enumerate(A):
+    for l,pn in d['p'].items():
+        T=d['title'][l];u=B+pn;p=pic(d);own=p[0].startswith('/img/');im=full(img(p,1200));o='en' if l=='en' else 'so';cap=p[1 if l=='so' else 2]
+        x=re.sub(r'\s+',' ',d['body'][l]).strip();desc=x[:155].rsplit(' ',1)[0]+'…' if len(x)>155 else x
+        iso=lambda ms:datetime.datetime.fromtimestamp(ms/1000,TZ).isoformat()
+        ld={'@context':'https://schema.org','@type':'NewsArticle','headline':T[:110],'datePublished':iso(d['date']),'dateModified':iso(d.get('updated') or d['date']),'inLanguage':l,'mainEntityOfPage':u,'image':[im],'author':{'@type':'Organization','name':'Som Rights','url':B},'publisher':{'@type':'Organization','name':'Som Rights','url':B}}
+        head=f'<meta property="og:type" content="article"><meta property="og:site_name" content="Som Rights"><meta property="og:title" content="{e(T)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{e(u)}"><meta property="og:image" content="{e(im)}"><meta property="og:locale" content="{"so_SO" if l=="so" else "en_GB"}"><meta name="twitter:card" content="summary_large_image">'+''.join(f'<link rel="alternate" hreflang="{a}" href="{e(B+b)}">' for a,b in d['p'].items())+'<script type="application/ld+json">'+json.dumps(ld,ensure_ascii=False).replace('<','\\u003c')+'</script>'
+        cr=e(cap)+'. '+(X[l]['perm']+'.' if own else f'{X[l]["cr"]}: <a href="https://commons.wikimedia.org/wiki/File:{quote(p[0].replace(" ","_"))}" rel="noopener">{e(p[3])}</a> / Wikimedia Commons, <a href="{e(p[5])}" rel="noopener">{e(p[4])}</a>')
+        why=(d.get('why') or {}).get(l);rel=[a for a in A if a is not d and l in a['p'] and a['cat']==d['cat']][:2];rel+=[a for a in A if a is not d and l in a['p'] and a not in rel][:4-len(rel)]
+        ol='en' if l=='so' else 'so';alt=f'<a href="/{d["p"][ol]}" hreflang="{ol}" lang="{ol}">{"English" if ol=="en" else "Somali"}</a>' if ol in d['p'] else ''
+        main=f'<a class="k" href="/#cat-{d["cat"]}">{C[l][d["cat"]]}</a><h1>{e(T)}</h1><div class="m"><b>{e(d["by"]) if d["cat"]=="opinion" and d.get("by") else X[l]["by"]}</b><br>{X[l]["pub"]}: {day(d["date"],l)}</div><figure><img{" class=em" if own else ""} referrerpolicy="no-referrer" src="{e(img(p,960))}" alt="{e(cap)}"><figcaption>{"" if own else X[l]["fp"]+": "}{cr}</figcaption></figure><article>{body(d,l)}{"<h2>"+X[l]["why"]+"</h2><p>"+e(why)+"</p>" if why else ""}{glo(d,l)}</article><div class="s"><a class="w" target="_blank" rel="noopener" href="https://wa.me/?text={quote(T+chr(10)+u)}">WhatsApp</a><a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={quote(u,safe="")}">Facebook</a><button type="button" id="cp">{X[l]["cp"]}</button></div><section class="r"><h2>{X[l]["more"]}</h2>{"".join(card(a,l) for a in rel)}</section><script>document.getElementById("cp").onclick=async e=>{{const u={json.dumps(u)};try{{await navigator.clipboard.writeText(u);e.target.textContent={json.dumps(X[l]["cpd"],ensure_ascii=False)}}}catch{{prompt("",u)}}}}</script>'
+        W(pn,page(l,T,desc,u,head,main,alt))
+for l in('so','en'):
+    L=[d for d in A if l in d['p']];ti=X[l]['all'];ol='en' if l=='so' else 'so'
+    W(l+'/index.html',page(l,ti,'Som Rights – '+ti,B+l+'/',f'<meta property="og:title" content="{ti} – Som Rights"><meta property="og:url" content="{B+l}/">',f'<h1>{ti}</h1><section class="r">{"".join(card(d,l) for d in L)}</section>',f'<a href="/{ol}/" lang="{ol}">{"English" if ol=="en" else "Somali"}</a>'))
+# main page
+P={d['id']:d['p'] for d in A};J=[{k:v for k,v in d.items() if k not in('p','slug')} for d in A]
+esc=lambda o:json.dumps(o,ensure_ascii=False).replace('</','<\\/').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
+assert t.count('/*ARTS*/[]')==1;h=t.replace('/*ARTS*/[]',esc(J))
+def one(a,b):
+    global h
+    assert h.count(a)==1,(h.count(a),a[:70]);h=h.replace(a,b)
+h=h.replace(".startsWith('data:image/')",".startsWith('/img/')").replace(".startsWith('data:')",".startsWith('/img/')")
+one("location.origin+location.pathname+'#'+a.id)}\">","purl(a,l))}\">");one("const u=location.origin+location.pathname+'#'+a.id;","const u=purl(a,l);")
+one("const phu=(k,w)=>","const PU="+esc(P)+f";const purl=(a,l)=>{json.dumps(B)}+((PU[a.id]||{{}})[l]||'#'+a.id);\nconst phu=(k,w)=>")
+one('<button type="button" id="cp">','<a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(purl(a,l))}">Facebook</a><button type="button" id="cp">')
+h=h.replace('<link rel="canonical" href="https://somrights.org/">',f'<link rel="canonical" href="{B}">{NO}<link rel="alternate" type="text/html" href="/so/"><meta property="og:image" content="{B}og.png">').replace('<meta property="og:url" content="https://somrights.org/">',f'<meta property="og:url" content="{B}">')
+W('index.html',h);W('.nojekyll','')
+W('404.html',page('so','Boggan lama helin','Boggan lama helin',B,'<meta name="robots" content="noindex">','<h1>Boggan lama helin</h1><p>Page not found.</p><p><a href="/">Som Rights – Bogga hore / Home</a></p>'))
+W('robots.txt',f'User-agent: *\nAllow: /\nSitemap: {B}sitemap.xml\n')
+dt=lambda ms:datetime.datetime.fromtimestamp(ms/1000,TZ).strftime('%Y-%m-%d')
+W('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{e(B+u)}</loc><lastmod>{m}</lastmod></url>' for u,m in [('',dt(A[0]['date'])),('so/',dt(A[0]['date'])),('en/',dt(A[0]['date']))]+[(p,dt(d.get('updated') or d['date'])) for d in A for p in d['p'].values()])+'</urlset>\n')
+print(len(A),'articles,',len(seen),'story pages, index',round(len(h.encode())/1024,1),'KB')
