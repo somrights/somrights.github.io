@@ -19,6 +19,8 @@ OLD,OPU=onsite(os.path.join(out,'index.html'))
 if src.endswith('.html'):
     a,u=onsite(src);rows=[{'id':d['id'],'data':dict(d,slug={k:v[3:-5] for k,v in u[d['id']].items()})} for d in a if not d['id'].startswith('own-')]
 else: rows=[json.loads(l) for l in open(src,encoding='utf-8') if l.strip()]
+_h=os.path.join(out,'warar','.qarsoon.txt');HID=set(open(_h,encoding='utf-8').read().split()) if os.path.isfile(_h) else set()   # stories the owner removed in /admin
+N0=len(rows);rows=[x for x in rows if x['id'] not in HID]
 for x in rows:
     d=dict(x['data']);d['id']=x['id'];d['media']=[]
     assert d.get('date') and d.get('cat') in CATS,d['id']
@@ -26,7 +28,19 @@ for x in rows:
         if isinstance(d.get(k),dict): d[k]={a:b for a,b in d[k].items() if a in('so','en')}
     assert d.get('srcs') or d['cat']=='opinion','no source: '+d['id']
     A.append(d)
-DBN=len(A);assert DBN,'no articles';OWN={}
+DBN=N0;assert DBN,'no articles';OWN={}
+def media(fl,MD):
+    r=''
+    for n,lab in fl:
+        x=re.search(r'\.(\w+)$',n);x=x.group(1).lower() if x else ''
+        if not re.fullmatch(r'[\w.-]+',n) or not os.path.isfile(os.path.join(MD,n)): print('fayl lama helin:',n);continue
+        u='/warar/media/'+n;c=f'<figcaption>{e(lab)}</figcaption>' if lab else ''
+        if x in('jpg','jpeg','png','webp','gif'): r+=f'<figure class="mf"><img loading="lazy" src="{u}" alt="{e(lab)}">{c}</figure>'
+        elif x in('mp4','mov','m4v','webm'): r+=f'<figure class="mf"><video controls playsinline preload="metadata" src="{u}"></video>{c}</figure>'
+        elif x in('mp3','m4a','wav','aac','ogg'): r+=f'<figure class="mf"><audio controls preload="none" src="{u}"></audio>{c}</figure>'
+        elif x in('pdf','doc','docx','xls','xlsx','ppt','pptx'): r+=f'<p class="mf"><a href="{u}" target="_blank" rel="noopener">📄 {e(lab or n)} ({x.upper()})</a></p>'
+    return r
+MCSS='.mf{margin:22px 0}.mf img,.mf video{display:block;width:100%;height:auto;max-height:80vh;object-fit:contain;border-radius:10px;background:#111}.mf audio{width:100%}.mf figcaption{font-size:14px;margin-top:6px}.mf a{font-weight:700}'
 def slug(d,l):
     s=(d.get('slug') or {}).get(l) or d['id'];return re.sub(r'[^a-z0-9]+','-',s.lower()).strip('-')
 USED={slug(d,'so') for d in A}|{'index'}
@@ -37,22 +51,25 @@ def own():
     for n in sorted(os.listdir(F)) if os.path.isdir(F) else []:
         if os.path.isdir(os.path.join(F,n)) or n.lower().startswith(('readme','.')) or re.search(r'\.(jpe?g|png|webp|heic|gif)$',n,re.I): continue
         try:
-            s=open(os.path.join(F,n),encoding='utf-8-sig').read().replace('\r','');H={};L=s.split('\n')
-            while L and (not L[0].strip() or re.match(r'\s*(CINWAAN|QAYB|SAWIR|QORAAL SAWIR|QORE)\s*:',L[0],re.I)):
+            s=open(os.path.join(F,n),encoding='utf-8-sig').read().replace('\r','');H={};FL=[];L=s.split('\n')
+            while L and (not L[0].strip() or re.match(r'\s*(CINWAAN|QAYB|SAWIR|QORAAL SAWIR|QORE|FAYL)\s*:',L[0],re.I)):
                 z=L.pop(0)
                 if z.strip(): a,b=z.split(':',1);H[a.strip().upper()]=b.strip()
+                if z.strip() and a.strip().upper()=='FAYL': FL.append([y.strip() for y in (b+'|').split('|')[:2]])
             b='\n'.join(L).strip();T=H.get('CINWAAN','')
             if not T or len(b)<20 or 'WARKAAGA HALKAN' in b: print('SKIPPED warar/'+n+': cinwaan ama qoraal ayaa ka maqan');continue
+            fl=FL;MD=os.path.join(F,'media')
             k=re.sub(r'[^a-z0-9]+','-',re.sub(r'\.\w+$','',n).lower()).strip('-') or 'war';i='own-'+k
             c=H.get('QAYB','').lower();c=K.get(c,c if c in CATS else 'community');P=None
             if H.get('SAWIR'):
                 f=next((x for x in os.listdir(F) if x.lower()==H['SAWIR'].lower()),None)
                 if f: P=os.path.join(F,f)
+                elif os.path.isfile(os.path.join(MD,os.path.basename(H['SAWIR']))): P=os.path.join(MD,os.path.basename(H['SAWIR']))
                 else: print('warar/'+n+': sawirka lama helin: '+H['SAWIR'])
             cap=H.get('QORAAL SAWIR') or T;OWN[i]=(P,cap)
             sl=k
             while sl in USED: sl+='-2'
-            USED.add(sl);A.append(dict(id=i,title={'so':T},body={'so':b},slug={'so':sl},why={},cat=c,date=was.get(i) or int(datetime.datetime.now().timestamp()*1000),updated=0,focus=True,brief=False,by=H.get('QORE',''),link='',media=[],srcs=[],photo=i))
+            USED.add(sl);A.append(dict(id=i,title={'so':T},body={'so':b},slug={'so':sl},why={},cat=c,date=was.get(i) or int(datetime.datetime.now().timestamp()*1000),updated=0,focus=True,brief=False,by=H.get('QORE',''),link='',media=[],srcs=[],photo=i,flh=media(fl,MD)))
             # English translation added later by Claude: warar/en/<same file name>, title on the first line, then the text
             g=os.path.join(F,'en',n)
             if os.path.isfile(g):
@@ -126,7 +143,7 @@ CSS='''*{box-sizing:border-box}body{margin:0;font:18px/1.65 "Libre Franklin",Ari
 NO='<meta name="robots" content="noindex">' if CF.get('noindex') else ''
 FONT='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,700;8..60,800&display=swap">'
 def page(l,title,desc,url,head,main,alt=''):
-    return f'<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} – Som Rights</title><meta name="description" content="{e(desc)}">{NO}<link rel="canonical" href="{e(url)}">{ICO}{head}{FONT}<style>{CSS}</style></head><body><header><div><a class="b" href="/"><i>{LOGO}</i>Som Rights</a>{alt}</div></header><main>{main}</main><footer><div><p><a href="/">{X[l]["home"]}</a><a href="/{l}/">{X[l]["all"]}</a><a href="mailto:Somrights.contact@gmail.com">{X[l]["ct"]}</a></p><p>© 2026 Som Rights Media. All rights reserved.</p></div></footer></body></html>'
+    return f'<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} – Som Rights</title><meta name="description" content="{e(desc)}">{NO}<link rel="canonical" href="{e(url)}">{ICO}{head}{FONT}<style>{CSS}{MCSS}</style></head><body><header><div><a class="b" href="/"><i>{LOGO}</i>Som Rights</a>{alt}</div></header><main>{main}</main><footer><div><p><a href="/">{X[l]["home"]}</a><a href="/{l}/">{X[l]["all"]}</a><a href="mailto:Somrights.contact@gmail.com">{X[l]["ct"]}</a></p><p>© 2026 Som Rights Media. All rights reserved.</p></div></footer></body></html>'
 card=lambda d,l:f'<a class="c" href="/{d["p"][l]}"><span>{e(d["title"][l])}<small>{C[l][d["cat"]]} · {day(d["date"],l,False)}</small></span><img loading="lazy" referrerpolicy="no-referrer" alt="" src="{e(img(pic(d),400))}"></a>'
 for n,d in enumerate(A):
     for l,pn in d['p'].items():
@@ -138,7 +155,7 @@ for n,d in enumerate(A):
         cr=e(cap)+'. '+(('' if d['id'] in OWN else X[l]['perm']+'.') if own else f'{X[l]["cr"]}: <a href="https://commons.wikimedia.org/wiki/File:{quote(p[0].replace(" ","_"))}" rel="noopener">{e(p[3])}</a> / Wikimedia Commons, <a href="{e(p[5])}" rel="noopener">{e(p[4])}</a>')
         why=(d.get('why') or {}).get(l);rel=[a for a in A if a is not d and l in a['p'] and a['cat']==d['cat']][:2];rel+=[a for a in A if a is not d and l in a['p'] and a not in rel][:4-len(rel)]
         ol='en' if l=='so' else 'so';alt=f'<a href="/{d["p"][ol]}" hreflang="{ol}" lang="{ol}">{"English" if ol=="en" else "Somali"}</a>' if ol in d['p'] else ''
-        main=f'<a class="k" href="/#cat-{d["cat"]}">{C[l][d["cat"]]}</a><h1>{e(T)}</h1><div class="m"><b>{(("Waxaa qoray " if l=="so" else "By ")+e(d["by"]) if d["id"] in OWN else e(d["by"])) if (d["cat"]=="opinion" or d["id"] in OWN) and d.get("by") else X[l]["by"]}</b><br>{X[l]["pub"]}: {day(d["date"],l)}</div><figure><img{" class=em" if own else ""} referrerpolicy="no-referrer" src="{e(img(p,960))}" alt="{e(cap)}"><figcaption>{"" if own else X[l]["fp"]+": "}{cr}</figcaption></figure><article>{body(d,l)}{"<h2>"+X[l]["why"]+"</h2><p>"+e(why)+"</p>" if why else ""}{glo(d,l)}</article><div class="s"><a class="w" target="_blank" rel="noopener" href="https://wa.me/?text={quote(T+chr(10)+u)}">WhatsApp</a><a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={quote(u,safe="")}">Facebook</a><button type="button" id="cp">{X[l]["cp"]}</button></div><section class="r"><h2>{X[l]["more"]}</h2>{"".join(card(a,l) for a in rel)}</section><script>document.getElementById("cp").onclick=async e=>{{const u={json.dumps(u)};try{{await navigator.clipboard.writeText(u);e.target.textContent={json.dumps(X[l]["cpd"],ensure_ascii=False)}}}catch{{prompt("",u)}}}}</script>'
+        main=f'<a class="k" href="/#cat-{d["cat"]}">{C[l][d["cat"]]}</a><h1>{e(T)}</h1><div class="m"><b>{(("Waxaa qoray " if l=="so" else "By ")+e(d["by"]) if d["id"] in OWN else e(d["by"])) if (d["cat"]=="opinion" or d["id"] in OWN) and d.get("by") else X[l]["by"]}</b><br>{X[l]["pub"]}: {day(d["date"],l)}</div><figure><img{" class=em" if own else ""} referrerpolicy="no-referrer" src="{e(img(p,960))}" alt="{e(cap)}"><figcaption>{"" if own else X[l]["fp"]+": "}{cr}</figcaption></figure><article>{body(d,l)}{"<h2>"+X[l]["why"]+"</h2><p>"+e(why)+"</p>" if why else ""}{d.get("flh","")}{glo(d,l)}</article><div class="s"><a class="w" target="_blank" rel="noopener" href="https://wa.me/?text={quote(T+chr(10)+u)}">WhatsApp</a><a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={quote(u,safe="")}">Facebook</a><button type="button" id="cp">{X[l]["cp"]}</button></div><section class="r"><h2>{X[l]["more"]}</h2>{"".join(card(a,l) for a in rel)}</section><script>document.getElementById("cp").onclick=async e=>{{const u={json.dumps(u)};try{{await navigator.clipboard.writeText(u);e.target.textContent={json.dumps(X[l]["cpd"],ensure_ascii=False)}}}catch{{prompt("",u)}}}}</script>'
         W(pn,page(l,T,desc,u,head,main,alt))
 for l in('so','en'):
     L=[d for d in A if l in d['p']];ti=X[l]['all'];ol='en' if l=='so' else 'so'
@@ -156,9 +173,12 @@ one("const phu=(k,w)=>","const PU="+esc(P)+f";const purl=(a,l)=>{json.dumps(B)}+
 one('<button type="button" id="cp">','<a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(purl(a,l))}">Facebook</a><button type="button" id="cp">')
 h=h.replace('<link rel="canonical" href="https://somrights.org/">',f'<link rel="canonical" href="{B}">{NO}<link rel="alternate" type="text/html" href="/so/"><meta property="og:image" content="{B}og.png">').replace('<meta property="og:url" content="https://somrights.org/">',f'<meta property="og:url" content="{B}">')
 one("<figcaption>${esc(p[lang==='so'?1:2])}. ${lang==='so'?'Sawirka waxaa loo isticmaalay oggolaansho':'Photo used with permission'}.</figcaption>","<figcaption>${esc(p[lang==='so'?1:2])}.${String(k).startsWith('own-')?'':lang==='so'?' Sawirka waxaa loo isticmaalay oggolaansho.':' Photo used with permission.'}</figcaption>")
+one('${stp(a,l)}${glo(a,l)}',"${stp(a,l)}${a.flh||''}${glo(a,l)}");h=h.replace('</style>',MCSS+'</style>',1)
+one('isA=/^a-/.test(h)','isA=/^(a|own)-/.test(h)')
 W('index.html',h);W('.nojekyll','')
 W('404.html',page('so','Boggan lama helin','Boggan lama helin',B,'<meta name="robots" content="noindex">','<h1>Boggan lama helin</h1><p>Page not found.</p><p><a href="/">Som Rights – Bogga hore / Home</a></p>'))
-W('robots.txt',f'User-agent: *\nAllow: /\nSitemap: {B}sitemap.xml\n')
+if os.path.isdir(os.path.join(out,'admin')): W('admin/liis.json',json.dumps([{'id':d['id'],'t':d['title'].get('so') or d['title'].get('en'),'u':'/'+next(iter(d['p'].values()))} for d in A if d['id'] not in OWN],ensure_ascii=False))
+W('robots.txt',f'User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: {B}sitemap.xml\n')
 dt=lambda ms:datetime.datetime.fromtimestamp(ms/1000,TZ).strftime('%Y-%m-%d')
 W('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{e(B+u)}</loc><lastmod>{m}</lastmod></url>' for u,m in [('',dt(A[0]['date'])),('so/',dt(A[0]['date'])),('en/',dt(A[0]['date']))]+[(p,dt(d.get('updated') or d['date'])) for d in A for p in d['p'].values()])+'</urlset>\n')
 print(DBN,'articles,',len(seen),'story pages, index',round(len(h.encode())/1024,1),'KB')
