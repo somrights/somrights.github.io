@@ -1,0 +1,33 @@
+name: Daabac wararka
+on:
+  push:
+    branches: [main]
+    paths: ['warar/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: warar
+jobs:
+  daabac:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - run: pip install pillow pillow-heif
+      - name: Dhis oo daabac
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          git config user.name "Som Rights"
+          git config user.email "somrights@users.noreply.github.com"
+          for i in 1 2 3; do
+            git fetch origin main && git reset --hard origin/main
+            cp index.html /tmp/hadda.html
+            python3 _src/build.py /tmp/hadda.html _src/template.txt .
+            git add -A
+            git diff --cached --quiet && exit 0
+            git commit -m "Daabac wararka milkiilaha"
+            if git push origin HEAD:main; then gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || true; exit 0; fi
+            sleep 5
+          done
+          exit 1

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-# python3 build.py <articles.jsonl> <template.txt> <outdir>   settings in site.json next to this file
+# python3 build.py <articles.jsonl | index.html> <template.txt> <outdir>   (index.html: reuse the stories already on the site)
+#   settings in site.json next to this file
 import sys,json,re,html,os,shutil,datetime,zoneinfo,base64
 from urllib.parse import quote
 src,tpl,out=sys.argv[1:4];HERE=os.path.dirname(os.path.abspath(__file__));CF=json.load(open(HERE+'/site.json'));B=CF['base'].rstrip('/')+'/'
@@ -10,17 +11,51 @@ def ph():
     i=t.index('const PH={')+9;s=t[i:t.index('\n',i)].rstrip().rstrip(';');return json.loads(re.sub(r',\s*}$','}',s))
 PH=ph();GL=js('GL',']')
 A=[];CATS=('news','rights','sports','business','technology','health','environment','social','community','opinion')
-for l in open(src,encoding='utf-8'):
-    if not l.strip(): continue
-    x=json.loads(l);d=dict(x['data']);d['id']=x['id'];d['media']=[]
+def onsite(f):
+    if not os.path.isfile(f): return [],{}
+    h=open(f,encoding='utf-8').read();D=json.JSONDecoder();q=lambda m:D.raw_decode(h[h.index(m)+len(m):])[0]
+    return (q('\narts='),q('const PU=')) if 'const PU=' in h else ([],{})
+OLD,OPU=onsite(os.path.join(out,'index.html'))
+if src.endswith('.html'):
+    a,u=onsite(src);rows=[{'id':d['id'],'data':dict(d,slug={k:v[3:-5] for k,v in u[d['id']].items()})} for d in a if not d['id'].startswith('own-')]
+else: rows=[json.loads(l) for l in open(src,encoding='utf-8') if l.strip()]
+for x in rows:
+    d=dict(x['data']);d['id']=x['id'];d['media']=[]
     assert d.get('date') and d.get('cat') in CATS,d['id']
     for k in('title','body','why','slug'):
         if isinstance(d.get(k),dict): d[k]={a:b for a,b in d[k].items() if a in('so','en')}
     assert d.get('srcs') or d['cat']=='opinion','no source: '+d['id']
     A.append(d)
-A.sort(key=lambda d:-d['date']);assert A,'no articles'
+DBN=len(A);assert DBN,'no articles';OWN={}
 def slug(d,l):
     s=(d.get('slug') or {}).get(l) or d['id'];return re.sub(r'[^a-z0-9]+','-',s.lower()).strip('-')
+USED={slug(d,'so') for d in A}|{'index'}
+# stories the owner writes in warar/ (see warar/README.md); one bad file never stops the site
+def own():
+    F=os.path.join(out,'warar');was={d['id']:d['date'] for d in OLD}
+    K={v.lower():k for k,v in dict(news='warar',rights='xuquuq',social='social media',sports='ciyaaraha',business='ganacsi',health='caafimaad',environment='deegaan',technology='tiknoolajiyad',community='bulsho',opinion='aragti').items()}
+    for n in sorted(os.listdir(F)) if os.path.isdir(F) else []:
+        if n.lower().startswith(('readme','.')) or re.search(r'\.(jpe?g|png|webp|heic|gif)$',n,re.I): continue
+        try:
+            s=open(os.path.join(F,n),encoding='utf-8-sig').read().replace('\r','');H={};L=s.split('\n')
+            while L and (not L[0].strip() or re.match(r'\s*(CINWAAN|QAYB|SAWIR|QORAAL SAWIR|QORE)\s*:',L[0],re.I)):
+                z=L.pop(0)
+                if z.strip(): a,b=z.split(':',1);H[a.strip().upper()]=b.strip()
+            b='\n'.join(L).strip();T=H.get('CINWAAN','')
+            if not T or len(b)<20 or 'WARKAAGA HALKAN' in b: print('SKIPPED warar/'+n+': cinwaan ama qoraal ayaa ka maqan');continue
+            k=re.sub(r'[^a-z0-9]+','-',re.sub(r'\.\w+$','',n).lower()).strip('-') or 'war';i='own-'+k
+            c=H.get('QAYB','').lower();c=K.get(c,c if c in CATS else 'community');P=None
+            if H.get('SAWIR'):
+                f=next((x for x in os.listdir(F) if x.lower()==H['SAWIR'].lower()),None)
+                if f: P=os.path.join(F,f)
+                else: print('warar/'+n+': sawirka lama helin: '+H['SAWIR'])
+            cap=H.get('QORAAL SAWIR') or T;OWN[i]=(P,cap)
+            sl=k
+            while sl in USED: sl+='-2'
+            USED.add(sl);A.append(dict(id=i,title={'so':T},body={'so':b},slug={'so':sl},why={},cat=c,date=was.get(i) or int(datetime.datetime.now().timestamp()*1000),updated=0,focus=True,brief=False,by=H.get('QORE',''),link='',media=[],srcs=[],photo=i))
+        except Exception as x: print('SKIPPED warar/'+n+':',x)
+own()
+A.sort(key=lambda d:-d['date']);assert A,'no articles'
 seen=set()
 for d in A:
     d['p']={}
@@ -35,6 +70,16 @@ for k,p in PH.items():
     if m:
         from PIL import Image;import io
         fn=f'img/{k}.jpg';Image.open(io.BytesIO(base64.b64decode(m[2]))).convert('RGB').save(os.path.join(out,fn),'JPEG',quality=82,optimize=True,progressive=True);t=t.replace(p[0],'/'+fn);p[0]='/'+fn
+for i,(P,cap) in OWN.items():
+    fn=f'img/{i}.jpg'
+    try:
+        from PIL import Image,ImageOps
+        try: import pillow_heif;pillow_heif.register_heif_opener()
+        except ImportError: pass
+        m=ImageOps.exif_transpose(Image.open(P or os.path.join(out,'og.png'))).convert('RGB')
+    except Exception as x: print('sawirka',P,'lama furin:',x);m=Image.open(os.path.join(out,'og.png')).convert('RGB');P=None
+    m.thumbnail((1400,1400));m.save(os.path.join(out,fn),'JPEG',quality=82,optimize=True,progressive=True)
+    PH[i]=['/'+fn,cap if P else 'Som Rights',cap if P else 'Som Rights'];t=t.replace('const PH={','const PH={'+json.dumps(i)+':'+json.dumps(PH[i],ensure_ascii=False).replace('</','<\\/')+',',1)
 PD=dict(social='taleefan',technology='server',health='daawo',sports='garoonka',environment='shabeelle',community='bakaaraha',business='dekedda',rights='qm')
 def pic(d):
     p=d.get('pic')
@@ -88,7 +133,7 @@ for n,d in enumerate(A):
         cr=e(cap)+'. '+(X[l]['perm']+'.' if own else f'{X[l]["cr"]}: <a href="https://commons.wikimedia.org/wiki/File:{quote(p[0].replace(" ","_"))}" rel="noopener">{e(p[3])}</a> / Wikimedia Commons, <a href="{e(p[5])}" rel="noopener">{e(p[4])}</a>')
         why=(d.get('why') or {}).get(l);rel=[a for a in A if a is not d and l in a['p'] and a['cat']==d['cat']][:2];rel+=[a for a in A if a is not d and l in a['p'] and a not in rel][:4-len(rel)]
         ol='en' if l=='so' else 'so';alt=f'<a href="/{d["p"][ol]}" hreflang="{ol}" lang="{ol}">{"English" if ol=="en" else "Somali"}</a>' if ol in d['p'] else ''
-        main=f'<a class="k" href="/#cat-{d["cat"]}">{C[l][d["cat"]]}</a><h1>{e(T)}</h1><div class="m"><b>{e(d["by"]) if d["cat"]=="opinion" and d.get("by") else X[l]["by"]}</b><br>{X[l]["pub"]}: {day(d["date"],l)}</div><figure><img{" class=em" if own else ""} referrerpolicy="no-referrer" src="{e(img(p,960))}" alt="{e(cap)}"><figcaption>{"" if own else X[l]["fp"]+": "}{cr}</figcaption></figure><article>{body(d,l)}{"<h2>"+X[l]["why"]+"</h2><p>"+e(why)+"</p>" if why else ""}{glo(d,l)}</article><div class="s"><a class="w" target="_blank" rel="noopener" href="https://wa.me/?text={quote(T+chr(10)+u)}">WhatsApp</a><a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={quote(u,safe="")}">Facebook</a><button type="button" id="cp">{X[l]["cp"]}</button></div><section class="r"><h2>{X[l]["more"]}</h2>{"".join(card(a,l) for a in rel)}</section><script>document.getElementById("cp").onclick=async e=>{{const u={json.dumps(u)};try{{await navigator.clipboard.writeText(u);e.target.textContent={json.dumps(X[l]["cpd"],ensure_ascii=False)}}}catch{{prompt("",u)}}}}</script>'
+        main=f'<a class="k" href="/#cat-{d["cat"]}">{C[l][d["cat"]]}</a><h1>{e(T)}</h1><div class="m"><b>{("Waxaa qoray "+e(d["by"]) if d["id"] in OWN else e(d["by"])) if (d["cat"]=="opinion" or d["id"] in OWN) and d.get("by") else X[l]["by"]}</b><br>{X[l]["pub"]}: {day(d["date"],l)}</div><figure><img{" class=em" if own else ""} referrerpolicy="no-referrer" src="{e(img(p,960))}" alt="{e(cap)}"><figcaption>{"" if own else X[l]["fp"]+": "}{cr}</figcaption></figure><article>{body(d,l)}{"<h2>"+X[l]["why"]+"</h2><p>"+e(why)+"</p>" if why else ""}{glo(d,l)}</article><div class="s"><a class="w" target="_blank" rel="noopener" href="https://wa.me/?text={quote(T+chr(10)+u)}">WhatsApp</a><a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={quote(u,safe="")}">Facebook</a><button type="button" id="cp">{X[l]["cp"]}</button></div><section class="r"><h2>{X[l]["more"]}</h2>{"".join(card(a,l) for a in rel)}</section><script>document.getElementById("cp").onclick=async e=>{{const u={json.dumps(u)};try{{await navigator.clipboard.writeText(u);e.target.textContent={json.dumps(X[l]["cpd"],ensure_ascii=False)}}}catch{{prompt("",u)}}}}</script>'
         W(pn,page(l,T,desc,u,head,main,alt))
 for l in('so','en'):
     L=[d for d in A if l in d['p']];ti=X[l]['all'];ol='en' if l=='so' else 'so'
@@ -110,4 +155,5 @@ W('404.html',page('so','Boggan lama helin','Boggan lama helin',B,'<meta name="ro
 W('robots.txt',f'User-agent: *\nAllow: /\nSitemap: {B}sitemap.xml\n')
 dt=lambda ms:datetime.datetime.fromtimestamp(ms/1000,TZ).strftime('%Y-%m-%d')
 W('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{e(B+u)}</loc><lastmod>{m}</lastmod></url>' for u,m in [('',dt(A[0]['date'])),('so/',dt(A[0]['date'])),('en/',dt(A[0]['date']))]+[(p,dt(d.get('updated') or d['date'])) for d in A for p in d['p'].values()])+'</urlset>\n')
-print(len(A),'articles,',len(seen),'story pages, index',round(len(h.encode())/1024,1),'KB')
+print(DBN,'articles,',len(seen),'story pages, index',round(len(h.encode())/1024,1),'KB')
+if OWN: print('plus',len(OWN),'own stories from warar/')
