@@ -35,7 +35,7 @@ def own():
     F=os.path.join(out,'warar');was={d['id']:d['date'] for d in OLD}
     K={v.lower():k for k,v in dict(news='warar',rights='xuquuq',social='social media',sports='ciyaaraha',business='ganacsi',health='caafimaad',environment='deegaan',technology='tiknoolajiyad',community='bulsho',opinion='aragti').items()}
     for n in sorted(os.listdir(F)) if os.path.isdir(F) else []:
-        if n.lower().startswith(('readme','.')) or re.search(r'\.(jpe?g|png|webp|heic|gif)$',n,re.I): continue
+        if os.path.isdir(os.path.join(F,n)) or n.lower().startswith(('readme','.')) or re.search(r'\.(jpe?g|png|webp|heic|gif)$',n,re.I): continue
         try:
             s=open(os.path.join(F,n),encoding='utf-8-sig').read().replace('\r','');H={};L=s.split('\n')
             while L and (not L[0].strip() or re.match(r'\s*(CINWAAN|QAYB|SAWIR|QORAAL SAWIR|QORE)\s*:',L[0],re.I)):
@@ -53,6 +53,11 @@ def own():
             sl=k
             while sl in USED: sl+='-2'
             USED.add(sl);A.append(dict(id=i,title={'so':T},body={'so':b},slug={'so':sl},why={},cat=c,date=was.get(i) or int(datetime.datetime.now().timestamp()*1000),updated=0,focus=True,brief=False,by=H.get('QORE',''),link='',media=[],srcs=[],photo=i))
+            # English translation added later by Claude: warar/en/<same file name>, title on the first line, then the text
+            g=os.path.join(F,'en',n)
+            if os.path.isfile(g):
+                z=open(g,encoding='utf-8').read().strip().split('\n',1)
+                if len(z)==2 and z[1].strip(): A[-1]['title']['en']=z[0].strip();A[-1]['body']['en']=z[1].strip();A[-1]['slug']['en']=sl+'-en'
         except Exception as x: print('SKIPPED warar/'+n+':',x)
 own()
 A.sort(key=lambda d:-d['date']);assert A,'no articles'
@@ -133,7 +138,7 @@ for n,d in enumerate(A):
         cr=e(cap)+'. '+(X[l]['perm']+'.' if own else f'{X[l]["cr"]}: <a href="https://commons.wikimedia.org/wiki/File:{quote(p[0].replace(" ","_"))}" rel="noopener">{e(p[3])}</a> / Wikimedia Commons, <a href="{e(p[5])}" rel="noopener">{e(p[4])}</a>')
         why=(d.get('why') or {}).get(l);rel=[a for a in A if a is not d and l in a['p'] and a['cat']==d['cat']][:2];rel+=[a for a in A if a is not d and l in a['p'] and a not in rel][:4-len(rel)]
         ol='en' if l=='so' else 'so';alt=f'<a href="/{d["p"][ol]}" hreflang="{ol}" lang="{ol}">{"English" if ol=="en" else "Somali"}</a>' if ol in d['p'] else ''
-        main=f'<a class="k" href="/#cat-{d["cat"]}">{C[l][d["cat"]]}</a><h1>{e(T)}</h1><div class="m"><b>{("Waxaa qoray "+e(d["by"]) if d["id"] in OWN else e(d["by"])) if (d["cat"]=="opinion" or d["id"] in OWN) and d.get("by") else X[l]["by"]}</b><br>{X[l]["pub"]}: {day(d["date"],l)}</div><figure><img{" class=em" if own else ""} referrerpolicy="no-referrer" src="{e(img(p,960))}" alt="{e(cap)}"><figcaption>{"" if own else X[l]["fp"]+": "}{cr}</figcaption></figure><article>{body(d,l)}{"<h2>"+X[l]["why"]+"</h2><p>"+e(why)+"</p>" if why else ""}{glo(d,l)}</article><div class="s"><a class="w" target="_blank" rel="noopener" href="https://wa.me/?text={quote(T+chr(10)+u)}">WhatsApp</a><a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={quote(u,safe="")}">Facebook</a><button type="button" id="cp">{X[l]["cp"]}</button></div><section class="r"><h2>{X[l]["more"]}</h2>{"".join(card(a,l) for a in rel)}</section><script>document.getElementById("cp").onclick=async e=>{{const u={json.dumps(u)};try{{await navigator.clipboard.writeText(u);e.target.textContent={json.dumps(X[l]["cpd"],ensure_ascii=False)}}}catch{{prompt("",u)}}}}</script>'
+        main=f'<a class="k" href="/#cat-{d["cat"]}">{C[l][d["cat"]]}</a><h1>{e(T)}</h1><div class="m"><b>{(("Waxaa qoray " if l=="so" else "By ")+e(d["by"]) if d["id"] in OWN else e(d["by"])) if (d["cat"]=="opinion" or d["id"] in OWN) and d.get("by") else X[l]["by"]}</b><br>{X[l]["pub"]}: {day(d["date"],l)}</div><figure><img{" class=em" if own else ""} referrerpolicy="no-referrer" src="{e(img(p,960))}" alt="{e(cap)}"><figcaption>{"" if own else X[l]["fp"]+": "}{cr}</figcaption></figure><article>{body(d,l)}{"<h2>"+X[l]["why"]+"</h2><p>"+e(why)+"</p>" if why else ""}{glo(d,l)}</article><div class="s"><a class="w" target="_blank" rel="noopener" href="https://wa.me/?text={quote(T+chr(10)+u)}">WhatsApp</a><a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={quote(u,safe="")}">Facebook</a><button type="button" id="cp">{X[l]["cp"]}</button></div><section class="r"><h2>{X[l]["more"]}</h2>{"".join(card(a,l) for a in rel)}</section><script>document.getElementById("cp").onclick=async e=>{{const u={json.dumps(u)};try{{await navigator.clipboard.writeText(u);e.target.textContent={json.dumps(X[l]["cpd"],ensure_ascii=False)}}}catch{{prompt("",u)}}}}</script>'
         W(pn,page(l,T,desc,u,head,main,alt))
 for l in('so','en'):
     L=[d for d in A if l in d['p']];ti=X[l]['all'];ol='en' if l=='so' else 'so'
