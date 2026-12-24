@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /qor/
 Sitemap: https://somrights.org/sitemap.xml
