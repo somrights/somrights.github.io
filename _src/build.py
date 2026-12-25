@@ -114,7 +114,7 @@ _u={}
 for d in A: _u.setdefault(pic(d)[0],[]).append(d['id'])
 _u={k:v for k,v in _u.items() if len(v)>1}
 if _u: sys.exit('STOP: the same picture is on more than one story. Give each its own "pic", then build again:\n'+'\n'.join(k+' -> '+', '.join(v) for k,v in _u.items()))
-# rule set by the site's owner, 25 Dec 2026: never two stories about the same event. Update the first one instead
+# rule set by the site's owner, 25 Dec 2026: never the same news twice. A new development gets its own page and goes on top, the earlier story keeps its page
 _w=lambda d:set(re.findall(r'[a-z]{4,}',(d['title'].get('en') or '').lower()))-set('somali somalia somalis from with that what more than says after over their mogadishu december about this into have'.split())
 _s0=lambda d:{x['u'].rstrip('/') for x in d.get('srcs') or [] if x.get('u')}
 _k={}
@@ -126,7 +126,7 @@ for i,x in enumerate(_n):
     for y in _n[i+1:]:
         c=_w(x)&_w(y)
         if (len(c)>=2 and _s(x)&_s(y)) or (len(c)>=3 and len(c)>=.5*min(len(_w(x)),len(_w(y)))): _t.append(x['id']+' = '+y['id'])
-if _t: sys.exit('STOP: these look like two stories about the same event. Keep one and update it, then build again:\n'+'\n'.join(_t))
+if _t: print('CHECK: these pairs are about the same event. Fine if the later one reports something new, wrong if it repeats the same news:\n'+'\n'.join(_t))
 def vb(d,l):   # button to the video at its original page
     k=d.get('link') or ''
     return f'<p><a href="{e(k)}" target="_blank" rel="noopener" style="display:inline-block;background:#b8001c;color:#fff;font-weight:700;padding:14px 20px;border-radius:10px;text-decoration:none">▶ {"Daawo muuqaalka" if l=="so" else "Watch the video"}{" (Facebook)" if "facebook.com/" in k else ""}</a></p>' if k.startswith('https://') else ''
