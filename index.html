@@ -28,6 +28,7 @@ footer.band{padding-left:0;padding-right:0;padding-bottom:0}footer.band .in{padd
 .wm.em{object-position:50% 0!important}@media(prefers-reduced-motion:no-preference){.hr a img.em,.mv img.em{animation-name:ke!important;transform-origin:50% 0!important}}@keyframes ke{from{transform:scale(1)}to{transform:scale(1.09)}}
 .glo{margin:30px 0 6px;padding:18px 18px 16px;background:var(--soft);border-radius:10px}#one .glo h2{margin:0 0 6px;font-size:19px}.glo dl{margin:0}.glo dt{margin-top:12px;font-weight:700;font-size:16px}.glo dd{margin:2px 0 0;font-size:16px;line-height:1.5}.dk .glo{background:#24272c}
 #one .wf img.em,.lead.ph1 img.wm.em{aspect-ratio:5/4}#list .r img.em{aspect-ratio:5/4}
+.cn a.jn{flex:none;display:inline-flex;align-items:center;color:#fff;font:600 15px "Libre Franklin",Arial,sans-serif;padding:9px 12px;min-height:44px;text-decoration:none}
 .mf{margin:22px 0}.mf img,.mf video{display:block;width:100%;height:auto;max-height:80vh;object-fit:contain;border-radius:10px;background:#111}.mf audio{width:100%}.mf figcaption{font-size:14px;margin-top:6px}.mf a{font-weight:700}</style></head><body>
 <style>
 .top{background:#fff;border-bottom:1.5px solid var(--ink);padding:12px max(4vw,16px)}.top .in{display:flex;flex-wrap:wrap;gap:4px 34px;align-items:center}
@@ -340,18 +341,19 @@ const save=async to=>{
  busy=false;
 };
 const draw=()=>{
+ const jlk=`<a class="jn" href="/${lang==='so'?'so/shaqooyin':'en/jobs'}/">${lang==='so'?'Shaqooyin':'Jobs'}</a>`;
  document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
  for(const b of $('langs').children)b.setAttribute('aria-pressed',b.dataset.l===lang);
  $('q').placeholder=t('search');$('q').setAttribute('aria-label',t('search'));$('sb').setAttribute('aria-label',t('search'));
  $('mo').setAttribute('aria-label',t('mopen'));$('mx').setAttribute('aria-label',t('mclose'));$('q2').placeholder=t('search');$('q2').setAttribute('aria-label',t('search'));
- $('ml0').innerHTML=['',...C].map(c=>`<button type="button" data-c="${c}">${esc(c?t('c')[c]:t('mhome'))}</button>`).join('')+`<a href="#asylum">${esc(t('gA'))}</a><a href="#wages">${esc(t('gW'))}</a><a href="#know">${esc(t('know'))}</a><a href="#about">${esc(PAGES.about[lang][0])}</a><a href="#contact">${esc(t('contact'))}</a>`;
+ $('ml0').innerHTML=['',...C].map(c=>`<button type="button" data-c="${c}">${esc(c?t('c')[c]:t('mhome'))}</button>`).join('')+jlk+`<a href="#asylum">${esc(t('gA'))}</a><a href="#wages">${esc(t('gW'))}</a><a href="#know">${esc(t('know'))}</a><a href="#about">${esc(PAGES.about[lang][0])}</a><a href="#contact">${esc(t('contact'))}</a>`;
  for(const b of $('mla').children)b.setAttribute('aria-pressed',b.dataset.l===lang);
- $('cats').innerHTML=['',...C].map(c=>`<button data-c="${c}" aria-pressed="${c===cat}">${esc(c?t('c')[c]:t('all'))}</button>`).join('');
+ $('cats').innerHTML=['',...C].map(c=>`<button data-c="${c}" aria-pressed="${c===cat}">${esc(c?t('c')[c]:t('all'))}</button>`).join('');$('cats').children[1].insertAdjacentHTML('afterend',jlk);
  const v=$('ca').value;$('ca').innerHTML=C.map(c=>`<option value="${c}">${esc(t('c')[c])}</option>`).join('');$('ca').value=v||'news';
  document.querySelectorAll('[data-m]').forEach(e=>e.innerHTML=mail(CFG[e.dataset.m]));
  
  const li=k=>`<li><a href="#${k}">${esc(PAGES[k][lang][0])}</a></li>`;$('nb').setAttribute('aria-label',t('night'));$('fd').textContent=PAGES.about[lang][1];
- $('fmn').innerHTML=['',...C].filter(c=>c!=='opinion'||arts.some(isop)).map(c=>`<li><button type="button" data-c="${c}">${esc(c?t('c')[c]:lang==='so'?'Ugu dambeeyay':'Latest')}</button></li>`).join('');$('fmn').insertAdjacentHTML('beforeend',li('know'));document.querySelectorAll('.ws').forEach(w=>{w.querySelector('b').textContent=lang==='so'?'La wadaag website-ka':'Share this website';w.querySelector('a').href='https://wa.me/?text='+encodeURIComponent('Som Rights – '+t('hero')+'\nhttps://somrights.org');w.querySelector('button').textContent=t('cp')});$('fgh').textContent=lang==='so'?'Nala soo xiriir':'Get in touch';$('fg').innerHTML='<li><a href="mailto:Somrights.contact@gmail.com">Somrights.contact@gmail.com</a></li>';$('fp').innerHTML=li('about')+`<li><a href="mailto:Somrights.contact@gmail.com">${esc(t('contact'))}</a></li><li><a href="#tips">${esc(t('tips0'))}</a></li>`+['privacy','standards','corrections'].map(li).join('');
+ $('fmn').innerHTML=['',...C].filter(c=>c!=='opinion'||arts.some(isop)).map(c=>`<li><button type="button" data-c="${c}">${esc(c?t('c')[c]:lang==='so'?'Ugu dambeeyay':'Latest')}</button></li>`).join('');$('fmn').insertAdjacentHTML('beforeend','<li>'+jlk+'</li>'+li('know'));document.querySelectorAll('.ws').forEach(w=>{w.querySelector('b').textContent=lang==='so'?'La wadaag website-ka':'Share this website';w.querySelector('a').href='https://wa.me/?text='+encodeURIComponent('Som Rights – '+t('hero')+'\nhttps://somrights.org');w.querySelector('button').textContent=t('cp')});$('fgh').textContent=lang==='so'?'Nala soo xiriir':'Get in touch';$('fg').innerHTML='<li><a href="mailto:Somrights.contact@gmail.com">Somrights.contact@gmail.com</a></li>';$('fp').innerHTML=li('about')+`<li><a href="mailto:Somrights.contact@gmail.com">${esc(t('contact'))}</a></li><li><a href="#tips">${esc(t('tips0'))}</a></li>`+['privacy','standards','corrections'].map(li).join('');
  for(const b of $('fl').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.l===lang);
  list();route();edUI();mUI();
 };

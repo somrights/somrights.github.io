@@ -1,0 +1,30 @@
+{
+ "_": "One entry per job. live:false = held, never published. checked = day an editor last opened the original posting. closes: YYYY-MM-DD, or \"\" with rolling:true if the employer confirmed it is open.",
+ "prices": {"standard": "[PRICE]", "featured": "[PRICE]", "ngo": "[PRICE]"},
+ "jobs": [
+  {"id":"adra-somalia-communication-officer","live":false,"featured":true,"paid":false,"checked":"",
+   "title":{"en":"Public Relations and Communication Officer","so":"Sarkaalka Xiriirka Dadweynaha iyo Isgaarsiinta"},
+   "employer":"ADRA Somalia (Adventist Development and Relief Agency)","country":"so","cat":"media","somali":"required",
+   "place":{"en":"Mogadishu, with frequent travel across Somalia and Somaliland","so":"Muqdisho, safar badanna Soomaaliya iyo Somaliland"},
+   "type":{"en":"Full time","so":"Waqti buuxa"},"pay":{},
+   "lang":{"en":"Excellent written and spoken Somali and English. Open only to Somali nationals.","so":"Waa in si aad u fiican loo qoro loona hadlo Soomaaliga iyo Ingiriiska. Waxay u furan tahay muwaadiniinta Soomaaliyeed oo keliya."},
+   "sum":{"en":"Produce ADRA's reports, stories, photos and video. Needs advanced design skills (InDesign, Illustrator, Photoshop), 4–5 years' experience and a portfolio.","so":"Waxaad diyaarinaysaa warbixinnada, sheekooyinka, sawirrada iyo muuqaallada ADRA. Waxaa loo baahan yahay xirfad sare oo naqshadayn ah (InDesign, Illustrator, Photoshop), 4–5 sano oo khibrad ah iyo tusaalooyin shaqadaadii hore ah."},
+   "posted":"2026-09-11","closes":"2026-12-31","url":"https://reliefweb.int/job/4229444/public-relations-and-communication-officer","source":"ReliefWeb"},
+  {"id":"irc-louisville-employment-specialist","live":false,"featured":false,"paid":false,"checked":"",
+   "title":{"en":"Employment Specialist","so":"Khabiirka Shaqo-gelinta"},
+   "employer":"International Rescue Committee (IRC)","country":"us","cat":"ngo","somali":"advantage",
+   "place":{"en":"Louisville, Kentucky, USA","so":"Louisville, Kentucky, Maraykanka"},
+   "type":{"en":"Full time · Refugee services","so":"Waqti buuxa · Adeegyada qaxootiga"},"pay":{"en":"$21–$23 per hour","so":"$21–$23 saacaddii"},
+   "lang":{"en":"Somali is one of the client languages IRC wants, with Arabic, Burmese, Kinyarwanda, Spanish and Swahili.","so":"Soomaaligu wuxuu ka mid yahay luqadaha macaamiisha ee IRC doonayso, oo ay la socdaan Carabi, Burmese, Kinyarwanda, Isbaanish iyo Sawaaxili."},
+   "sum":{"en":"Help newly arrived refugees find work: job readiness training, placements and follow-up with employers. Needs 1+ year in workforce development, a driver's licence and a car.","so":"Waxaad qaxootiga dhawaan yimid ka caawinaysaa inay shaqo helaan: tababar, shaqo-gelin iyo la-socodka loo-shaqeeyayaasha. Waxaa loo baahan yahay ugu yaraan 1 sano oo khibrad shaqo-gelin ah, laysanka darawalnimada iyo baabuur."},
+   "posted":"2026-11-11","closes":"2027-01-31","url":"https://reliefweb.int/job/4238022/employment-specialist","source":"ReliefWeb"},
+  {"id":"afsc-kismayo-midline-evaluation","live":false,"featured":false,"paid":false,"checked":"",
+   "title":{"en":"Midline Evaluation – Youth Development and Livelihoods, Kismayo","so":"Qiimaynta bartamaha mashruuca – Horumarinta Dhallinyarada iyo Nolol-maalmeedka, Kismaayo"},
+   "employer":"American Friends Service Committee (AFSC)","country":"so","cat":"consult","somali":"required",
+   "place":{"en":"Kismayo, Somalia","so":"Kismaayo, Soomaaliya"},
+   "type":{"en":"Consultancy · about 30 days, January–February 2027","so":"La-talin · qiyaastii 30 maalmood, Jannaayo–Febraayo 2027"},"pay":{"en":"Budget $9,000","so":"Miisaaniyad $9,000"},
+   "lang":{"en":"Someone in the team must speak Somali for the fieldwork. Tools must be in English and Somali.","so":"Kooxda waa inuu ku jiraa qof Soomaali ku hadla si loo qabto shaqada goobta. Su'aalaha waa inay ku qoran yihiin Ingiriis iyo Soomaali."},
+   "sum":{"en":"Independent evaluation of a youth peacebuilding, livelihoods and mental health project. Needs a master's degree and 7+ years' evaluation experience in Somalia or the Horn of Africa.","so":"Qiimayn madax-bannaan oo lagu samaynayo mashruuc ku saabsan nabadda dhallinyarada, nolol-maalmeedka iyo caafimaadka maskaxda. Waxaa loo baahan yahay shahaadada master-ka iyo 7 sano ama ka badan oo khibrad qiimayn ah Soomaaliya ama Geeska Afrika."},
+   "posted":"2026-12-15","closes":"2026-12-31","time":"17:00","apply":"infoafrica@afsc.org","url":"https://reliefweb.int/job/4242795/midline-evaluation-misereor-youth-development-and-livelihoods-kismayu","source":"ReliefWeb"}
+ ]
+}

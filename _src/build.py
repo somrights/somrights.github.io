@@ -167,7 +167,7 @@ CSS='''*{box-sizing:border-box}body{margin:0;font:17px/1.55 "Libre Franklin",Ari
 NO='<meta name="robots" content="noindex">' if CF.get('noindex') else ''
 FONT='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,700;8..60,800&display=swap">'
 def page(l,title,desc,url,head,main,alt=''):
-    return f'<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} – Som Rights</title><meta name="description" content="{e(desc)}">{NO}<link rel="canonical" href="{e(url)}">{ICO}{head}{FONT}<style>{CSS}{MCSS}</style></head><body><header><div><a class="b" href="/"><i>{LOGO}</i>Som Rights</a>{alt}</div></header><main>{main}</main><footer><div><p><a href="/">{X[l]["home"]}</a><a href="/{l}/">{X[l]["all"]}</a><a href="/#help">Help</a><a href="mailto:Somrights.contact@gmail.com">{X[l]["ct"]}</a></p><p>© 2026 Som Rights Media. All rights reserved.</p></div></footer></body></html>'
+    return f'<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} – Som Rights</title><meta name="description" content="{e(desc)}">{NO}<link rel="canonical" href="{e(url)}">{ICO}{head}{FONT}<style>{CSS}{MCSS}</style></head><body><header><div><a class="b" href="/"><i>{LOGO}</i>Som Rights</a>{alt}</div></header><main>{main}</main><footer><div><p><a href="/">{X[l]["home"]}</a><a href="/{l}/">{X[l]["all"]}</a><a href="/{"so/shaqooyin" if l=="so" else "en/jobs"}/">{"Shaqooyin" if l=="so" else "Jobs"}</a><a href="/#help">Help</a><a href="mailto:Somrights.contact@gmail.com">{X[l]["ct"]}</a></p><p>© 2026 Som Rights Media. All rights reserved.</p></div></footer></body></html>'
 card=lambda d,l:f'<a class="c" href="/{d["p"][l]}"><span>{e(d["title"][l])}<small>{C[l][d["cat"]]} · {day(d["date"],l,False)}</small></span><img loading="lazy" referrerpolicy="no-referrer" alt="" src="{e(img(pic(d),400))}"></a>'
 for n,d in enumerate(A):
     for l,pn in d['p'].items():
@@ -209,8 +209,10 @@ for q in (open(_o,encoding='utf-8').read().split('\n') if os.path.isfile(_o) els
     if len(q.split())==2:
         o,n=q.split();assert o not in seen and n in seen,q
         W(o,f'<!doctype html><meta charset="utf-8"><title>Som Rights</title><link rel="canonical" href="{B+n}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/{n}"><a href="/{n}">Som Rights</a>')
+sys.path.insert(0,HERE);import shaqo   # the jobs section
+JU,JD=shaqo.dhis(globals(),bool(os.environ.get('SR_JOBS_PREVIEW')))
 W('robots.txt',f'User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /qor/\nSitemap: {B}sitemap.xml\n')
 dt=lambda ms:datetime.datetime.fromtimestamp(ms/1000,TZ).strftime('%Y-%m-%d')
-W('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{e(B+u)}</loc><lastmod>{m}</lastmod></url>' for u,m in [('',dt(A[0]['date'])),('so/',dt(A[0]['date'])),('en/',dt(A[0]['date']))]+[(p,dt(d.get('updated') or d['date'])) for d in A for p in d['p'].values()])+'</urlset>\n')
+W('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{e(B+u)}</loc><lastmod>{m}</lastmod></url>' for u,m in [('',dt(A[0]['date'])),('so/',dt(A[0]['date'])),('en/',dt(A[0]['date']))]+[(u,JD) for u in JU]+[(p,dt(d.get('updated') or d['date'])) for d in A for p in d['p'].values()])+'</urlset>\n')
 print(DBN,'articles,',len(seen),'story pages, index',round(len(h.encode())/1024,1),'KB')
 if OWN: print('plus',len(OWN),'own stories from warar/')
