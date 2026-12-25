@@ -114,6 +114,19 @@ _u={}
 for d in A: _u.setdefault(pic(d)[0],[]).append(d['id'])
 _u={k:v for k,v in _u.items() if len(v)>1}
 if _u: sys.exit('STOP: the same picture is on more than one story. Give each its own "pic", then build again:\n'+'\n'.join(k+' -> '+', '.join(v) for k,v in _u.items()))
+# rule set by the site's owner, 25 Dec 2026: never two stories about the same event. Update the first one instead
+_w=lambda d:set(re.findall(r'[a-z]{4,}',(d['title'].get('en') or '').lower()))-set('somali somalia somalis from with that what more than says after over their mogadishu december about this into have'.split())
+_s0=lambda d:{x['u'].rstrip('/') for x in d.get('srcs') or [] if x.get('u')}
+_k={}
+for d in A:
+    for u in _s0(d): _k[u]=_k.get(u,0)+1
+_s=lambda d:{u for u in _s0(d) if _k[u]<3}   # a round-up used by many stories proves nothing
+_n=[d for d in A if not d['id'].startswith('own-')];_t=[]
+for i,x in enumerate(_n):
+    for y in _n[i+1:]:
+        c=_w(x)&_w(y)
+        if (len(c)>=2 and _s(x)&_s(y)) or (len(c)>=3 and len(c)>=.5*min(len(_w(x)),len(_w(y)))): _t.append(x['id']+' = '+y['id'])
+if _t: sys.exit('STOP: these look like two stories about the same event. Keep one and update it, then build again:\n'+'\n'.join(_t))
 def vb(d,l):   # button to the video at its original page
     k=d.get('link') or ''
     return f'<p><a href="{e(k)}" target="_blank" rel="noopener" style="display:inline-block;background:#b8001c;color:#fff;font-weight:700;padding:14px 20px;border-radius:10px;text-decoration:none">▶ {"Daawo muuqaalka" if l=="so" else "Watch the video"}{" (Facebook)" if "facebook.com/" in k else ""}</a></p>' if k.startswith('https://') else ''
@@ -182,6 +195,12 @@ W('index.html',h);W('.nojekyll','')
 W('404.html',page('so','Boggan lama helin','Boggan lama helin',B,'<meta name="robots" content="noindex">','<h1>Boggan lama helin</h1><p>Page not found.</p><p><a href="/">Som Rights – Bogga hore / Home</a></p>'))
 if os.path.isdir(os.path.join(out,'admin')): W('admin/liis.json',json.dumps([{'id':d['id'],'t':d['title'].get('so') or d['title'].get('en'),'u':'/'+next(iter(d['p'].values()))} for d in A if d['id'] not in OWN],ensure_ascii=False))
 if os.path.isfile(os.path.join(out,'admin','index.html')): os.makedirs(os.path.join(out,'qor'),exist_ok=True);W('qor/index.html',open(os.path.join(out,'admin','index.html'),encoding='utf-8').read())   # the writers' page is the same file, it only sends drafts
+# old addresses of stories merged into another one: "old.html new.html" per line
+_o=os.path.join(out,'_src','weecin.txt')
+for q in (open(_o,encoding='utf-8').read().split('\n') if os.path.isfile(_o) else []):
+    if len(q.split())==2:
+        o,n=q.split();assert o not in seen and n in seen,q
+        W(o,f'<!doctype html><meta charset="utf-8"><title>Som Rights</title><link rel="canonical" href="{B+n}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/{n}"><a href="/{n}">Som Rights</a>')
 W('robots.txt',f'User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /qor/\nSitemap: {B}sitemap.xml\n')
 dt=lambda ms:datetime.datetime.fromtimestamp(ms/1000,TZ).strftime('%Y-%m-%d')
 W('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{e(B+u)}</loc><lastmod>{m}</lastmod></url>' for u,m in [('',dt(A[0]['date'])),('so/',dt(A[0]['date'])),('en/',dt(A[0]['date']))]+[(p,dt(d.get('updated') or d['date'])) for d in A for p in d['p'].values()])+'</urlset>\n')
