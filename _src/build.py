@@ -27,6 +27,9 @@ for x in rows:
     for k in('title','body','why','slug'):
         if isinstance(d.get(k),dict): d[k]={a:b for a,b in d[k].items() if a in('so','en')}
     assert d.get('srcs') or d['cat']=='opinion','no source: '+d['id']
+    # documents shown inside the text, no caption: docs=[{"f":"file in /dukumenti/","so":alt text,"en":alt text,"after":number of paragraphs before it}]
+    d['dh']={str(q['after']):f'<figure class="mf"><a href="/dukumenti/{quote(q["f"])}" target="_blank"><img src="/dukumenti/{quote(q["f"])}" alt="{e(q["so"])}" loading="lazy" style="max-height:none;aspect-ratio:auto;border:1px solid #c9c3b7;border-radius:4px"></a></figure>' for q in d.get('docs') or []}
+    if not d['dh']: del d['dh']
     A.append(d)
 DBN=N0;assert DBN,'no articles';OWN={}
 def media(fl,MD):
@@ -148,6 +151,7 @@ def body(d,l):
             if '\n' in p or p.rstrip().endswith(':') or NDR['h'].match(hh) or nd: hd=f'<b>{e(hh)}</b>'+(' ' if nd and hh.endswith('?') and '\n' not in p and not p.rstrip().endswith(':') and not NDR['h'].match(hh) else '<br>')
         r+='<p>'+hd+'<br>'.join(e(y) for y in p.split('\n'))+'</p>'
         if i==0 and d.get('stats'): r+='<div class="st">'+''.join(f"<div><b>{e(s.get('n_en') if l=='en' and s.get('n_en') else s['n'])}</b><span>{e(s.get(l,''))}</span></div>" for s in d['stats'])+'</div>'
+        r+=(d.get('dh') or {}).get(str(i+1),'')
     q=(d.get('steps') or {}).get(l)
     if q: r+=f"<aside class=\"gl\"><h2>{e((d['steps'].get('t') or {}).get(l,''))}</h2><ol>"+''.join(f'<li>{e(x)}</li>' for x in q)+'</ol></aside>'
     return r
