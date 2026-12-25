@@ -1,30 +1,282 @@
 {
  "_": "One entry per job. live:false = held, never published. checked = day an editor last opened the original posting. closes: YYYY-MM-DD, or \"\" with rolling:true if the employer confirmed it is open.",
- "prices": {"standard": "[PRICE]", "featured": "[PRICE]", "ngo": "[PRICE]"},
+ "prices": {
+  "standard": "[PRICE]",
+  "featured": "[PRICE]",
+  "ngo": "[PRICE]"
+ },
  "jobs": [
-  {"id":"adra-somalia-communication-officer","live":false,"featured":true,"paid":false,"checked":"",
-   "title":{"en":"Public Relations and Communication Officer","so":"Sarkaalka Xiriirka Dadweynaha iyo Isgaarsiinta"},
-   "employer":"ADRA Somalia (Adventist Development and Relief Agency)","country":"so","cat":"media","somali":"required",
-   "place":{"en":"Mogadishu, with frequent travel across Somalia and Somaliland","so":"Muqdisho, safar badanna Soomaaliya iyo Somaliland"},
-   "type":{"en":"Full time","so":"Waqti buuxa"},"pay":{},
-   "lang":{"en":"Excellent written and spoken Somali and English. Open only to Somali nationals.","so":"Waa in si aad u fiican loo qoro loona hadlo Soomaaliga iyo Ingiriiska. Waxay u furan tahay muwaadiniinta Soomaaliyeed oo keliya."},
-   "sum":{"en":"Produce ADRA's reports, stories, photos and video. Needs advanced design skills (InDesign, Illustrator, Photoshop), 4–5 years' experience and a portfolio.","so":"Waxaad diyaarinaysaa warbixinnada, sheekooyinka, sawirrada iyo muuqaallada ADRA. Waxaa loo baahan yahay xirfad sare oo naqshadayn ah (InDesign, Illustrator, Photoshop), 4–5 sano oo khibrad ah iyo tusaalooyin shaqadaadii hore ah."},
-   "posted":"2026-09-11","closes":"2026-12-31","url":"https://reliefweb.int/job/4229444/public-relations-and-communication-officer","source":"ReliefWeb"},
-  {"id":"irc-louisville-employment-specialist","live":false,"featured":false,"paid":false,"checked":"",
-   "title":{"en":"Employment Specialist","so":"Khabiirka Shaqo-gelinta"},
-   "employer":"International Rescue Committee (IRC)","country":"us","cat":"ngo","somali":"advantage",
-   "place":{"en":"Louisville, Kentucky, USA","so":"Louisville, Kentucky, Maraykanka"},
-   "type":{"en":"Full time · Refugee services","so":"Waqti buuxa · Adeegyada qaxootiga"},"pay":{"en":"$21–$23 per hour","so":"$21–$23 saacaddii"},
-   "lang":{"en":"Somali is one of the client languages IRC wants, with Arabic, Burmese, Kinyarwanda, Spanish and Swahili.","so":"Soomaaligu wuxuu ka mid yahay luqadaha macaamiisha ee IRC doonayso, oo ay la socdaan Carabi, Burmese, Kinyarwanda, Isbaanish iyo Sawaaxili."},
-   "sum":{"en":"Help newly arrived refugees find work: job readiness training, placements and follow-up with employers. Needs 1+ year in workforce development, a driver's licence and a car.","so":"Waxaad qaxootiga dhawaan yimid ka caawinaysaa inay shaqo helaan: tababar, shaqo-gelin iyo la-socodka loo-shaqeeyayaasha. Waxaa loo baahan yahay ugu yaraan 1 sano oo khibrad shaqo-gelin ah, laysanka darawalnimada iyo baabuur."},
-   "posted":"2026-11-11","closes":"2027-01-31","url":"https://reliefweb.int/job/4238022/employment-specialist","source":"ReliefWeb"},
-  {"id":"afsc-kismayo-midline-evaluation","live":false,"featured":false,"paid":false,"checked":"",
-   "title":{"en":"Midline Evaluation – Youth Development and Livelihoods, Kismayo","so":"Qiimaynta bartamaha mashruuca – Horumarinta Dhallinyarada iyo Nolol-maalmeedka, Kismaayo"},
-   "employer":"American Friends Service Committee (AFSC)","country":"so","cat":"consult","somali":"required",
-   "place":{"en":"Kismayo, Somalia","so":"Kismaayo, Soomaaliya"},
-   "type":{"en":"Consultancy · about 30 days, January–February 2027","so":"La-talin · qiyaastii 30 maalmood, Jannaayo–Febraayo 2027"},"pay":{"en":"Budget $9,000","so":"Miisaaniyad $9,000"},
-   "lang":{"en":"Someone in the team must speak Somali for the fieldwork. Tools must be in English and Somali.","so":"Kooxda waa inuu ku jiraa qof Soomaali ku hadla si loo qabto shaqada goobta. Su'aalaha waa inay ku qoran yihiin Ingiriis iyo Soomaali."},
-   "sum":{"en":"Independent evaluation of a youth peacebuilding, livelihoods and mental health project. Needs a master's degree and 7+ years' evaluation experience in Somalia or the Horn of Africa.","so":"Qiimayn madax-bannaan oo lagu samaynayo mashruuc ku saabsan nabadda dhallinyarada, nolol-maalmeedka iyo caafimaadka maskaxda. Waxaa loo baahan yahay shahaadada master-ka iyo 7 sano ama ka badan oo khibrad qiimayn ah Soomaaliya ama Geeska Afrika."},
-   "posted":"2026-12-15","closes":"2026-12-31","time":"17:00","apply":"infoafrica@afsc.org","url":"https://reliefweb.int/job/4242795/midline-evaluation-misereor-youth-development-and-livelihoods-kismayu","source":"ReliefWeb"}
+  {
+   "id": "adra-somalia-communication-officer",
+   "live": false,
+   "featured": true,
+   "paid": false,
+   "checked": "",
+   "title": {
+    "en": "Public Relations and Communication Officer",
+    "so": "Sarkaalka Xiriirka Dadweynaha iyo Isgaarsiinta"
+   },
+   "employer": "ADRA Somalia (Adventist Development and Relief Agency)",
+   "country": "so",
+   "cat": "media",
+   "somali": "required",
+   "place": {
+    "en": "Mogadishu, with frequent travel across Somalia and Somaliland",
+    "so": "Muqdisho, safar badanna Soomaaliya iyo Somaliland"
+   },
+   "type": {
+    "en": "Full time",
+    "so": "Waqti buuxa"
+   },
+   "pay": {},
+   "lang": {
+    "en": "Excellent written and spoken Somali and English. Open only to Somali nationals.",
+    "so": "Waa in si aad u fiican loo qoro loona hadlo Soomaaliga iyo Ingiriiska. Waxay u furan tahay muwaadiniinta Soomaaliyeed oo keliya."
+   },
+   "sum": {
+    "en": "Produce ADRA's reports, stories, photos and video. Needs advanced design skills (InDesign, Illustrator, Photoshop), 4–5 years' experience and a portfolio.",
+    "so": "Waxaad diyaarinaysaa warbixinnada, sheekooyinka, sawirrada iyo muuqaallada ADRA. Waxaa loo baahan yahay xirfad sare oo naqshadayn ah (InDesign, Illustrator, Photoshop), 4–5 sano oo khibrad ah iyo tusaalooyin shaqadaadii hore ah."
+   },
+   "posted": "2026-09-11",
+   "closes": "2026-12-31",
+   "url": "https://reliefweb.int/job/4229444/public-relations-and-communication-officer",
+   "source": "ReliefWeb",
+   "hold": "ADRA's own page gives the deadline as 25 September 2026"
+  },
+  {
+   "id": "irc-louisville-employment-specialist",
+   "live": true,
+   "featured": false,
+   "paid": false,
+   "checked": "",
+   "title": {
+    "en": "Employment Specialist",
+    "so": "Khabiirka Shaqo-gelinta"
+   },
+   "employer": "International Rescue Committee (IRC)",
+   "country": "us",
+   "cat": "ngo",
+   "somali": "advantage",
+   "place": {
+    "en": "Louisville, Kentucky, USA",
+    "so": "Louisville, Kentucky, Maraykanka"
+   },
+   "type": {
+    "en": "Full time · Refugee services",
+    "so": "Waqti buuxa · Adeegyada qaxootiga"
+   },
+   "pay": {
+    "en": "$21–$23 per hour",
+    "so": "$21–$23 saacaddii"
+   },
+   "lang": {
+    "en": "Somali is one of the client languages IRC wants, with Arabic, Burmese, Kinyarwanda, Spanish and Swahili.",
+    "so": "Soomaaligu wuxuu ka mid yahay luqadaha macaamiisha ee IRC doonayso, oo ay la socdaan Carabi, Burmese, Kinyarwanda, Isbaanish iyo Sawaaxili."
+   },
+   "sum": {
+    "en": "Help newly arrived refugees find work: job readiness training, placements and follow-up with employers. Needs 1+ year in workforce development, a driver's licence and a car.",
+    "so": "Waxaad qaxootiga dhawaan yimid ka caawinaysaa inay shaqo helaan: tababar, shaqo-gelin iyo la-socodka loo-shaqeeyayaasha. Waxaa loo baahan yahay ugu yaraan 1 sano oo khibrad shaqo-gelin ah, laysanka darawalnimada iyo baabuur."
+   },
+   "posted": "2026-11-11",
+   "closes": "2027-01-31",
+   "url": "https://reliefweb.int/job/4238022/employment-specialist",
+   "source": "ReliefWeb",
+   "unopened": true
+  },
+  {
+   "id": "afsc-kismayo-midline-evaluation",
+   "live": true,
+   "featured": false,
+   "paid": false,
+   "checked": "",
+   "title": {
+    "en": "Midline Evaluation – Youth Development and Livelihoods, Kismayo",
+    "so": "Qiimaynta bartamaha mashruuca – Horumarinta Dhallinyarada iyo Nolol-maalmeedka, Kismaayo"
+   },
+   "employer": "American Friends Service Committee (AFSC)",
+   "country": "so",
+   "cat": "consult",
+   "somali": "required",
+   "place": {
+    "en": "Kismayo, Somalia",
+    "so": "Kismaayo, Soomaaliya"
+   },
+   "type": {
+    "en": "Consultancy · about 30 days, January–February 2027",
+    "so": "La-talin · qiyaastii 30 maalmood, Jannaayo–Febraayo 2027"
+   },
+   "pay": {
+    "en": "Budget $9,000",
+    "so": "Miisaaniyad $9,000"
+   },
+   "lang": {
+    "en": "Someone in the team must speak Somali for the fieldwork. Tools must be in English and Somali.",
+    "so": "Kooxda waa inuu ku jiraa qof Soomaali ku hadla si loo qabto shaqada goobta. Su'aalaha waa inay ku qoran yihiin Ingiriis iyo Soomaali."
+   },
+   "sum": {
+    "en": "Independent evaluation of a youth peacebuilding, livelihoods and mental health project. Needs a master's degree and 7+ years' evaluation experience in Somalia or the Horn of Africa.",
+    "so": "Qiimayn madax-bannaan oo lagu samaynayo mashruuc ku saabsan nabadda dhallinyarada, nolol-maalmeedka iyo caafimaadka maskaxda. Waxaa loo baahan yahay shahaadada master-ka iyo 7 sano ama ka badan oo khibrad qiimayn ah Soomaaliya ama Geeska Afrika."
+   },
+   "posted": "2026-12-15",
+   "closes": "2026-12-31",
+   "time": "17:00",
+   "apply": "infoafrica@afsc.org",
+   "url": "https://reliefweb.int/job/4242795/midline-evaluation-misereor-youth-development-and-livelihoods-kismayu",
+   "source": "ReliefWeb",
+   "unopened": true
+  },
+  {
+   "id": "ctg-baidoa-mhpss-livelihoods-associate",
+   "live": true,
+   "featured": false,
+   "paid": false,
+   "checked": "2026-12-25",
+   "title": {
+    "en": "Mental Health and Livelihoods Associate",
+    "so": "Kaaliyaha Caafimaadka Maskaxda iyo Nolol-maalmeedka"
+   },
+   "employer": "CTG",
+   "country": "so",
+   "cat": "health",
+   "somali": "required",
+   "place": {
+    "en": "Baidoa, Somalia",
+    "so": "Baydhabo, Soomaaliya"
+   },
+   "type": {
+    "en": "8 months, from 15 January 2027",
+    "so": "8 bilood, laga bilaabo 15 Jannaayo 2027"
+   },
+   "pay": {},
+   "lang": {
+    "en": "Fluent English and Somali are essential. Fluent Maay is desirable. Local national post.",
+    "so": "Waa in si fiican loogu hadlo Ingiriis iyo Soomaali. Maay-ga waa faa’iido. Jagadu waa shaqaale maxalli ah."
+   },
+   "sum": {
+    "en": "Support mental health and livelihoods work with local groups in Baidoa. Needs a degree in psychology, counselling or similar, plus at least 4 years in mental health, in livelihoods, and working in Somalia.",
+    "so": "Waxaad Baydhabo ka taageeraysaa shaqada caafimaadka maskaxda iyo nolol-maalmeedka ee kooxaha deegaanka. Waxaa loo baahan yahay shahaado cilmi-nafsi, la-talin ama wax u dhow, iyo ugu yaraan 4 sano oo khibrad caafimaadka maskaxda, nolol-maalmeedka iyo ka shaqaynta Soomaaliya ah."
+   },
+   "posted": "",
+   "seen": "2026-12-22",
+   "closes": "2026-12-28",
+   "url": "https://app.tayohr.io/jobs/detail/vac-82401-mhpss-livelihoods-associate-81055",
+   "source": "CTG / Tayo"
+  },
+  {
+   "id": "undp-mogadishu-driver",
+   "live": true,
+   "featured": false,
+   "paid": false,
+   "checked": "",
+   "title": {
+    "en": "Driver, 2 positions",
+    "so": "Darawal, 2 jago"
+   },
+   "employer": "UNDP Somalia",
+   "country": "so",
+   "cat": "ngo",
+   "somali": "required",
+   "place": {
+    "en": "Mogadishu, Somalia",
+    "so": "Muqdisho, Soomaaliya"
+   },
+   "type": {
+    "en": "Fixed-term, one year, G-2",
+    "so": "Qandaraas hal sano ah, G-2"
+   },
+   "pay": {},
+   "lang": {
+    "en": "Fluent English and Somali.",
+    "so": "Waa in si fiican loogu hadlo Ingiriis iyo Soomaali."
+   },
+   "sum": {
+    "en": "Drive for UNDP in Mogadishu and keep the vehicle log. Needs secondary education, a valid licence, 2+ years as a driver with a safe record, and basic repair and computer skills.",
+    "so": "Waxaad darawal uga noqonaysaa UNDP Muqdisho, waxaadna haynaysaa diiwaanka gaariga. Waxaa loo baahan yahay dugsi sare, laysan shaqaynaya, 2 sano ama ka badan oo darawalnimo nabdoon ah, iyo aqoon fudud oo dayactir iyo kombiyuutar ah."
+   },
+   "posted": "",
+   "seen": "2026-12-22",
+   "closes": "2026-12-31",
+   "url": "https://estm.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/37733",
+   "source": "UNDP",
+   "unopened": true
+  },
+  {
+   "id": "undp-mogadishu-security-analyst",
+   "live": true,
+   "featured": false,
+   "paid": false,
+   "checked": "",
+   "title": {
+    "en": "Security Analyst",
+    "so": "Falanqeeye Amniga"
+   },
+   "employer": "UNDP Somalia",
+   "country": "so",
+   "cat": "ngo",
+   "somali": "required",
+   "place": {
+    "en": "Mogadishu, Somalia",
+    "so": "Muqdisho, Soomaaliya"
+   },
+   "type": {
+    "en": "Fixed-term, one year, NO-A",
+    "so": "Qandaraas hal sano ah, NO-A"
+   },
+   "pay": {},
+   "lang": {
+    "en": "Fluent English. Fluent Somali is required for local staff.",
+    "so": "Ingiriis fiican. Shaqaalaha maxalliga ah waa inay Soomaaliga si fiican ugu hadlaan."
+   },
+   "sum": {
+    "en": "Analyse security risks for UNDP’s work. Open to people with a master’s degree, a bachelor’s degree plus 2 years’ relevant experience, or senior security training and experience.",
+    "so": "Waxaad falanqaynaysaa khataraha amniga ee shaqada UNDP. Waxay u furan tahay qof haysta master, ama bachelor iyo 2 sano oo khibrad la xiriirta ah, ama tababar iyo khibrad ammaan oo sare."
+   },
+   "posted": "",
+   "seen": "2026-12-22",
+   "closes": "2027-01-04",
+   "url": "https://estm.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/38731",
+   "source": "UNDP",
+   "unopened": true
+  },
+  {
+   "id": "idlo-mogadishu-field-security-officer",
+   "live": true,
+   "featured": false,
+   "paid": false,
+   "checked": "2026-12-25",
+   "title": {
+    "en": "Field Security Officer",
+    "so": "Sarkaalka Amniga Goobta"
+   },
+   "employer": "International Development Law Organization (IDLO)",
+   "country": "so",
+   "cat": "ngo",
+   "somali": "required",
+   "place": {
+    "en": "Mogadishu, Somalia",
+    "so": "Muqdisho, Soomaaliya"
+   },
+   "type": {
+    "en": "12 months, locally recruited",
+    "so": "12 bilood, shaqaale maxalli ah"
+   },
+   "pay": {
+    "en": "about $28,836 a year",
+    "so": "qiyaastii $28,836 sannadkii"
+   },
+   "lang": {
+    "en": "Fluent written and spoken English and Somali. Open to Somali nationals and people already allowed to work in Somalia.",
+    "so": "Waa in si fiican loo qoro loona hadlo Ingiriis iyo Soomaali. Waxay u furan tahay muwaadiniinta Soomaaliyeed iyo dadka horeba u haysta oggolaansho ay Soomaaliya kaga shaqeeyaan."
+   },
+   "sum": {
+    "en": "Look after the safety of IDLO’s staff and work in Somalia. Needs a bachelor’s degree and 5+ years in security management with the UN, an NGO or an intergovernmental body. They may hire before the closing date.",
+    "so": "Waxaad ka shaqaynaysaa badbaadada shaqaalaha iyo shaqada IDLO ee Soomaaliya. Waxaa loo baahan yahay shahaado jaamacadeed iyo 5 sano ama ka badan oo maamulka amniga ah (Qaramada Midoobay, NGO ama hay’ad dowladeed oo caalami ah). Qof waa la qaadan karaa ka hor taariikhda xirmidda."
+   },
+   "posted": "2026-12-14",
+   "seen": "2026-12-14",
+   "closes": "2027-01-15",
+   "url": "https://careers-idlo.icims.com/jobs/1813/field-security-officer%2c-somalia/job",
+   "source": "IDLO"
+  }
  ]
 }
