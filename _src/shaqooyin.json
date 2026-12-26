@@ -277,6 +277,82 @@
    "closes": "2027-01-15",
    "url": "https://careers-idlo.icims.com/jobs/1813/field-security-officer%2c-somalia/job",
    "source": "IDLO"
+  },
+  {
+   "id": "concern-hargeisa-finance-support-officer",
+   "live": true,
+   "featured": false,
+   "paid": false,
+   "checked": "",
+   "country": "so",
+   "cat": "ngo",
+   "title": {
+    "en": "Finance Support Officer",
+    "so": "Sarkaalka Taageerada Maaliyadda"
+   },
+   "employer": "Concern Worldwide",
+   "somali": "required",
+   "place": {
+    "en": "Hargeisa, Somaliland",
+    "so": "Hargeysa, Somaliland"
+   },
+   "type": {
+    "en": "Full time · one year, renewable",
+    "so": "Waqti buuxa · hal sano, waa la cusboonaysiin karaa"
+   },
+   "pay": {},
+   "lang": {
+    "en": "Good written and spoken English and Somali.",
+    "so": "Waa in si fiican loo qoro loona hadlo Ingiriis iyo Soomaali."
+   },
+   "sum": {
+    "en": "Handle payments, cashbooks and bank reconciliation for the Hargeisa office. Needs a degree or diploma in finance or a related field and at least 2 years’ experience. Women are strongly encouraged to apply.",
+    "so": "Waxaad qabanaysaa lacag-bixinta, buugga lacagta iyo isbarbardhigga xisaabta bangiga ee xafiiska Hargeysa. Waxaa loo baahan yahay shahaado ama dibloomo maaliyadeed ama wax la xiriira, iyo ugu yaraan 2 sano oo khibrad ah. Haweenka si gaar ah ayaa loogu dhiirrigelinayaa inay codsadaan."
+   },
+   "posted": "2026-12-22",
+   "seen": "2026-12-26",
+   "closes": "2027-01-11",
+   "url": "https://somalijobs.com/jobs/hargeisa/2847266641784502/finance-support-officer",
+   "source": "Somali Jobs",
+   "unopened": true
+  },
+  {
+   "id": "unicef-hargeisa-chief-field-office",
+   "live": true,
+   "featured": false,
+   "paid": false,
+   "checked": "",
+   "country": "so",
+   "cat": "ngo",
+   "title": {
+    "en": "Chief Field Office (P-4)",
+    "so": "Madaxa Xafiiska Goobta (P-4)"
+   },
+   "employer": "UNICEF Somalia",
+   "somali": "advantage",
+   "place": {
+    "en": "Hargeisa, Somaliland",
+    "so": "Hargeysa, Somaliland"
+   },
+   "type": {
+    "en": "Fixed-term, international post",
+    "so": "Qandaraas muddaysan, jago caalami ah"
+   },
+   "pay": {},
+   "lang": {
+    "en": "Fluent English. Another UN language or a local language is an asset.",
+    "so": "Ingiriis fiican. Luqad kale oo Qaramada Midoobay ama luqad maxalli ah waa faa’iido dheeraad ah."
+   },
+   "sum": {
+    "en": "Lead UNICEF’s work and staff in Hargeisa. Needs an advanced degree in social sciences or a related field and at least 8 years’ experience in managing programmes.",
+    "so": "Waxaad hoggaaminaysaa shaqada iyo shaqaalaha UNICEF ee Hargeysa. Waxaa loo baahan yahay shahaado sare oo cilmiga bulshada ama wax la xiriira, iyo ugu yaraan 8 sano oo khibrad maamulka barnaamijyada ah."
+   },
+   "posted": "",
+   "seen": "2026-12-19",
+   "closes": "2027-01-07",
+   "url": "https://jobs.unicef.org/jobs/chief-field-office-p-4-ft-00082910-hargeisa-somalia-east-and-south-africa-region-esar-somalia",
+   "source": "UNICEF",
+   "unopened": true
   }
  ]
 }
