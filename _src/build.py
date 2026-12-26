@@ -5,7 +5,7 @@ import sys,json,re,html,os,shutil,datetime,zoneinfo,base64
 from urllib.parse import quote
 src,tpl,out=sys.argv[1:4];HERE=os.path.dirname(os.path.abspath(__file__));CF=json.load(open(HERE+'/site.json'));B=CF['base'].rstrip('/')+'/'
 e=lambda x:html.escape(str(x),quote=True);TZ=zoneinfo.ZoneInfo('Europe/Zurich');t=open(tpl,encoding='utf-8').read()
-LCSS='@media(prefers-reduced-motion:no-preference){header .b i{animation:coin 7s ease-in-out infinite}header .b span{background:linear-gradient(100deg,#fff 42%,#ff9d9d 50%,#fff 58%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:shn 7s linear infinite}}@keyframes coin{0%,72%{transform:perspective(300px) rotateY(0)}92%,100%{transform:perspective(300px) rotateY(360deg)}}@keyframes shn{0%,65%{background-position:100% 0}100%{background-position:0 0}}'
+LCSS='header .b i{position:relative}header .b i::before{content:"";position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(#fff0 0 55%,#ffffff80 80%,#fff 99%,#fff0);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 3.5px),#000 calc(100% - 3px));mask:radial-gradient(closest-side,#0000 calc(100% - 3.5px),#000 calc(100% - 3px))}@media(prefers-reduced-motion:no-preference){header .b i::before{animation:rng 2.8s linear infinite}}@keyframes rng{to{transform:rotate(360deg)}}'
 def js(name,close):
     i=t.index('const '+name+'=')+len('const '+name+'=');return json.JSONDecoder().raw_decode(re.sub(r',\s*}$','}',t[i:]) if 0 else t[i:])[0]
 def ph():
