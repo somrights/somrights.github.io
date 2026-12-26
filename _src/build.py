@@ -5,6 +5,7 @@ import sys,json,re,html,os,shutil,datetime,zoneinfo,base64
 from urllib.parse import quote
 src,tpl,out=sys.argv[1:4];HERE=os.path.dirname(os.path.abspath(__file__));CF=json.load(open(HERE+'/site.json'));B=CF['base'].rstrip('/')+'/'
 e=lambda x:html.escape(str(x),quote=True);TZ=zoneinfo.ZoneInfo('Europe/Zurich');t=open(tpl,encoding='utf-8').read()
+LCSS='@media(prefers-reduced-motion:no-preference){header .b i{animation:coin 7s ease-in-out infinite}header .b span{background:linear-gradient(100deg,#fff 42%,#ff9d9d 50%,#fff 58%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:shn 7s linear infinite}}@keyframes coin{0%,72%{transform:perspective(300px) rotateY(0)}92%,100%{transform:perspective(300px) rotateY(360deg)}}@keyframes shn{0%,65%{background-position:100% 0}100%{background-position:0 0}}'
 def js(name,close):
     i=t.index('const '+name+'=')+len('const '+name+'=');return json.JSONDecoder().raw_decode(re.sub(r',\s*}$','}',t[i:]) if 0 else t[i:])[0]
 def ph():
@@ -167,7 +168,7 @@ CSS='''*{box-sizing:border-box}body{margin:0;font:17px/1.55 "Libre Franklin",Ari
 NO='<meta name="robots" content="noindex">' if CF.get('noindex') else ''
 FONT='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,700;8..60,800&display=swap">'
 def page(l,title,desc,url,head,main,alt=''):
-    return f'<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} – Som Rights</title><meta name="description" content="{e(desc)}">{NO}<link rel="canonical" href="{e(url)}">{ICO}{head}{FONT}<style>{CSS}{MCSS}</style></head><body><header><div><a class="b" href="/"><i>{LOGO}</i>Som Rights</a>{alt}</div></header><main>{main}</main><footer><div><p><a href="/">{X[l]["home"]}</a><a href="/{l}/">{X[l]["all"]}</a><a href="/{"so/shaqooyin" if l=="so" else "en/jobs"}/">{"Shaqooyin" if l=="so" else "Jobs"}</a><a href="/#help">Help</a><a href="mailto:Somrights.contact@gmail.com">{X[l]["ct"]}</a></p><p>© 2026 Som Rights Media. All rights reserved.</p></div></footer></body></html>'
+    return f'<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} – Som Rights</title><meta name="description" content="{e(desc)}">{NO}<link rel="canonical" href="{e(url)}">{ICO}{head}{FONT}<style>{CSS}{MCSS}{LCSS}</style></head><body><header><div><a class="b" href="/"><i>{LOGO}</i><span>Som Rights</span></a>{alt}</div></header><main>{main}</main><footer><div><p><a href="/">{X[l]["home"]}</a><a href="/{l}/">{X[l]["all"]}</a><a href="/{"so/shaqooyin" if l=="so" else "en/jobs"}/">{"Shaqooyin" if l=="so" else "Jobs"}</a><a href="/#help">Help</a><a href="mailto:Somrights.contact@gmail.com">{X[l]["ct"]}</a></p><p>© 2026 Som Rights Media. All rights reserved.</p></div></footer></body></html>'
 card=lambda d,l:f'<a class="c" href="/{d["p"][l]}"><span>{e(d["title"][l])}<small>{C[l][d["cat"]]} · {day(d["date"],l,False)}</small></span><img loading="lazy" referrerpolicy="no-referrer" alt="" src="{e(img(pic(d),400))}"></a>'
 for n,d in enumerate(A):
     for l,pn in d['p'].items():
