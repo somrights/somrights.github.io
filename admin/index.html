@@ -13,6 +13,7 @@
 <script>
 const W=/^\/qor/.test(location.pathname),G='https://api.github.com/repos/somrights/',Q=G+'qabyo',S=G+'somrights.github.io',A=W?Q:S,K=W?'sr_fure_q':'sr_fure',D=W?'sr_qabyo_q':'sr_qabyo',$=i=>document.getElementById(i);let pen=[],rev=null,his=[],mf=null;let T='',mine=[],site=[],cur=null,files=[],main='',busy=false;
 const ls={g:k=>{try{return localStorage.getItem(k)}catch{return null}},s:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
+if(!W)ls.s('sr_mlk','1');
 $('mk').href='https://github.com/settings/personal-access-tokens/new?'+new URLSearchParams({name:'Som Rights maamul',description:'Qorista wararka somrights.org',target_name:'somrights',expires_in:'365',contents:'write'});
 if(W){for(const x of document.querySelectorAll('.wr'))x.hidden=false;for(const x of document.querySelectorAll('.ow'))x.hidden=true;$('hd').textContent='Som Rights · Qoraa';$('mh').textContent='Wararkaaga sugaya oggolaanshaha';$('go').textContent='U dir oggolaansho';document.title='Qoraaga – Som Rights';$('us').value='qoraa'}
 const say=(m,c='')=>{const x=$('msg');x.hidden=!m;x.className=c;x.textContent=m||'';if(m)scrollTo({top:0,behavior:'smooth'})};
