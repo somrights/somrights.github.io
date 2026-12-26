@@ -353,6 +353,44 @@
    "url": "https://jobs.unicef.org/jobs/chief-field-office-p-4-ft-00082910-hargeisa-somalia-east-and-south-africa-region-esar-somalia",
    "source": "UNICEF",
    "unopened": true
+  },
+  {
+   "id": "chemonics-hargeisa-expert-pool",
+   "live": true,
+   "featured": false,
+   "paid": false,
+   "checked": "",
+   "country": "so",
+   "cat": "consult",
+   "title": {
+    "en": "Short-Term Technical Assistance Experts (pool)",
+    "so": "Khubaro talo-bixin muddo gaaban ah (liis kaydeed)"
+   },
+   "employer": "Chemonics UK",
+   "somali": "advantage",
+   "place": {
+    "en": "Hargeisa, Somaliland",
+    "so": "Hargeysa, Somaliland"
+   },
+   "type": {
+    "en": "Short-term assignments · expert pool",
+    "so": "Hawlo muddo gaaban ah · liis khubaro"
+   },
+   "pay": {},
+   "lang": {
+    "en": "Somali is an advantage for local assignments.",
+    "so": "Soomaaligu waa faa’iido hawlaha maxalliga ah."
+   },
+   "sum": {
+    "en": "This is a list of experts to call on later, not an immediate job offer. Needs proven experience in at least one area such as governance, public finance, peacebuilding, climate, migration or gender. Apply on the Chemonics UK careers site, reference R-100088.",
+    "so": "Tani waa liis khubaro oo hadhow loo yeero, ma aha shaqo hadda diyaar ah. Waxaa loo baahan yahay khibrad la caddayn karo oo ku saabsan ugu yaraan hal qayb, sida maamulka, maaliyadda dowladda, nabadaynta, cimilada, socdaalka ama jinsiga. Ka codso bogga shaqooyinka ee Chemonics UK, tixraaca R-100088."
+   },
+   "posted": "2026-12-22",
+   "seen": "2026-12-26",
+   "closes": "2027-01-20",
+   "url": "https://topsomalijobs.so/job/call-for-experts-short-term-technical-assistance-pool-chemonics-uk-hargeisa/",
+   "source": "Top Somali Jobs",
+   "unopened": true
   }
  ]
 }
