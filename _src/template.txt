@@ -280,11 +280,11 @@ const list=()=>{
  const kv=a=>`<span class="kv">${esc(isop(a)&&a.by?t('c')[a.cat]+' · '+a.by:t('c')[a.cat])}</span>`,src1=a=>isop(a)?'':' · Som Rights';
  const row=(a,i)=>{const l=pick(a),b=`${kv(a)}<h2${isop(a)?' class="op"':''}>${esc(a.title[l])}</h2>`,m=`<span class="meta">${ago(a)}${src1(a)}</span>`;
   return i?`<a class="r" href="#${esc(a.id)}" lang="${l}"><div>${b}${m}</div>${pic(a)}</a>`:`<a class="lead${med(a)[0]||pho(a)?' ph1':''}" href="#${esc(a.id)}" lang="${l}">${med(a)[0]||pho(a)?pic(a,960):''}<div>${b}<p>${esc(sum(a,l))}</p>${m}</div></a>`};
- const o=lang,bx=arts.filter(a=>has(a,o)&&a.focus&&(a.cat==='news'||a.cat==='rights')).slice(0,5);
- const box=bx.length&&!q&&!cat?`<aside class="bx"><h2 lang="${o}">${esc(t('box'))}</h2><ul lang="${o}">${bx.map(a=>`<li><a href="#${esc(a.id)}" data-go="${o}">${esc(a.title[o])}</a></li>`).join('')}</ul></aside>`:'';
  $('list').hidden=!!m;$('home').hidden=!!(cat||q);
  if(!m&&!cat&&!q){const k=r.findIndex(a=>a.cat==='news'||a.cat==='rights');if(k>0)r.unshift(...r.splice(k,1))}
- const top=[];if(!m&&!cat&&!q&&r.length>8){const u=new Set(),cc={};for(const a of r){if(top.length>3)break;const f=med(a)[0]?.id||pho(a);if(isop(a)||u.has(f)||(cc[a.cat]||0)>(a.cat==='news'?1:0)||med(a)[0]?.k==='vid')continue;u.add(f);cc[a.cat]=(cc[a.cat]||0)+1;top.push(a)}for(const a of top)r.splice(r.indexOf(a),1)}
+ const top=[];if(!m&&!cat&&!q&&r.length>8){const u=new Set(),cc={},ho=a=>a.hot&&Date.now()-a.date<1728e5;for(const a of [...r.filter(ho),...r.filter(a=>!ho(a))]){if(top.length>3)break;const f=med(a)[0]?.id||pho(a);if(isop(a)||u.has(f)||(!ho(a)&&(cc[a.cat]||0)>(a.cat==='news'?1:0))||med(a)[0]?.k==='vid')continue;u.add(f);cc[a.cat]=(cc[a.cat]||0)+1;top.push(a)}for(const a of top)r.splice(r.indexOf(a),1)}
+ const o=lang,bx=arts.filter(a=>has(a,o)&&a.focus&&!top.includes(a)&&(a.cat==='news'||a.cat==='rights')).slice(0,5);
+ const box=bx.length&&!q&&!cat?`<aside class="bx"><h2 lang="${o}">${esc(t('box'))}</h2><ul lang="${o}">${bx.map(a=>`<li><a href="#${esc(a.id)}" data-go="${o}">${esc(a.title[o])}</a></li>`).join('')}</ul></aside>`:'';
  const key=cat+'|'+q;if(key!==pgk){pgk=key;pgn=1}
  const np=Math.max(1,Math.ceil(r.length/PER));pgn=Math.min(pgn,np);const vis=r.slice((pgn-1)*PER,pgn*PER),lead=pgn===1&&!q&&!top.length;$('home').hidden=!top.length||pgn>1;hero(top,a=>`<a href="#${esc(a.id)}" lang="${pick(a)}">${pic(a,960)}<div><span class="kc">${esc(t('c')[a.cat])}</span><h2>${esc(a.title[pick(a)])}</h2><span class="meta">${ago(a)} · Som Rights</span></div></a>`);
  const nums=[...new Set([1,pgn-1,pgn,pgn+1,np])].filter(x=>x>0&&x<=np).sort((a,b)=>a-b);
