@@ -194,12 +194,17 @@ def one(a,b):
     assert h.count(a)==1,(h.count(a),a[:70]);h=h.replace(a,b)
 h=h.replace(".startsWith('data:image/')",".startsWith('/img/')").replace(".startsWith('data:')",".startsWith('/img/')")
 one("location.origin+location.pathname+'#'+a.id)}\">","purl(a,l))}\">");one("const u=location.origin+location.pathname+'#'+a.id;","const u=purl(a,l);")
-one("const phu=(k,w)=>","const PU="+esc(P)+f";const purl=(a,l)=>{json.dumps(B)}+((PU[a.id]||{{}})[l]||'#'+a.id);\nconst phu=(k,w)=>")
+one("const phu=(k,w)=>","const PU="+esc(P)+f";const purl=(a,l)=>{json.dumps(B)}+((PU[a.id]||{{}})[l]||'#'+a.id);window.SRU=PU;\nconst phu=(k,w)=>")
 one('<button type="button" id="cp">','<a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(purl(a,l))}">Facebook</a><button type="button" id="cp">')
 h=h.replace('<link rel="canonical" href="https://somrights.org/">',f'<link rel="canonical" href="{B}">{NO}<link rel="alternate" type="text/html" href="/so/"><meta property="og:image" content="{B}og.png">').replace('<meta property="og:url" content="https://somrights.org/">',f'<meta property="og:url" content="{B}">')
 one("<figcaption>${esc(p[lang==='so'?1:2])}. ${lang==='so'?'Sawirka waxaa loo isticmaalay oggolaansho':'Photo used with permission'}.</figcaption>","<figcaption>${esc(p[lang==='so'?1:2])}.${/^(own|d)-/.test(String(k))?'':lang==='so'?' Sawirka waxaa loo isticmaalay oggolaansho.':' Photo used with permission.'}</figcaption>")
 one('${stp(a,l)}${glo(a,l)}',"${stp(a,l)}${a.flh||''}${glo(a,l)}");h=h.replace('</style>',MCSS+'</style>',1)
 one('isA=/^a-/.test(h)','isA=/^(a|own)-/.test(h)')
+# Search engines only follow real addresses, so every story link on the front page gets its own page's address; a tap still opens it in place
+LNK="""<script>(()=>{const q='a[href^="#a-"],a[href^="#own-"]',f=()=>{for(const x of document.querySelectorAll(q)){const k=x.getAttribute('href').slice(1),u=(window.SRU||{})[k],p=u&&(u[document.documentElement.lang]||u.so||u.en);if(p){x.dataset.k=k;x.setAttribute('href','/'+p)}}};f();new MutationObserver(f).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['href']});document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('a[data-k]');if(!x||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();location.hash=x.dataset.k})})()</script>"""
+one('<span id="fl">','<span class="al"><a href="/so/">Dhammaan wararka</a> · <a href="/en/">All stories</a></span><span id="fl">')
+i=h.rindex('</body>') if '</body>' in h else len(h);h=h[:i]+LNK+h[i:]
+h=h.replace('</head>','<link rel="alternate" type="application/rss+xml" title="Som Rights" href="/so/rss.xml"><link rel="alternate" type="application/rss+xml" title="Som Rights (English)" href="/en/rss.xml"></head>',1)
 W('index.html',h);W('.nojekyll','')
 W('404.html',page('so','Boggan lama helin','Boggan lama helin',B,'<meta name="robots" content="noindex">','<h1>Boggan lama helin</h1><p>Page not found.</p><p><a href="/">Som Rights – Bogga hore / Home</a></p>'))
 if os.path.isdir(os.path.join(out,'admin')): W('admin/liis.json',json.dumps([{'id':d['id'],'t':d['title'].get('so') or d['title'].get('en'),'u':'/'+next(iter(d['p'].values()))} for d in A if d['id'] not in OWN],ensure_ascii=False))
@@ -212,8 +217,14 @@ for q in (open(_o,encoding='utf-8').read().split('\n') if os.path.isfile(_o) els
         W(o,f'<!doctype html><meta charset="utf-8"><title>Som Rights</title><link rel="canonical" href="{B+n}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/{n}"><a href="/{n}">Som Rights</a>')
 sys.path.insert(0,HERE);import shaqo   # the jobs section
 JU,JD=shaqo.dhis(globals(),bool(os.environ.get('SR_JOBS_PREVIEW')))
-W('robots.txt',f'User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /qor/\nSitemap: {B}sitemap.xml\n')
+W('robots.txt',f'User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /qor/\nSitemap: {B}sitemap.xml\nSitemap: {B}sitemap-news.xml\n')
 dt=lambda ms:datetime.datetime.fromtimestamp(ms/1000,TZ).strftime('%Y-%m-%d')
 W('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{e(B+u)}</loc><lastmod>{m}</lastmod></url>' for u,m in [('',dt(A[0]['date'])),('so/',dt(A[0]['date'])),('en/',dt(A[0]['date']))]+[(u,JD) for u in JU]+[(p,dt(d.get('updated') or d['date'])) for d in A for p in d['p'].values()])+'</urlset>\n')
+# Google News sitemap (stories of the last two days) and RSS feeds
+_n=max(d['date'] for d in A);_iso=lambda ms:datetime.datetime.fromtimestamp(ms/1000,TZ).isoformat(timespec='seconds')
+W('sitemap-news.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">'+''.join(f'<url><loc>{e(B+p)}</loc><news:news><news:publication><news:name>Som Rights</news:name><news:language>{l}</news:language></news:publication><news:publication_date>{_iso(d["date"])}</news:publication_date><news:title>{e(d["title"][l])}</news:title></news:news></url>' for d in A if _n-d['date']<=172800000 for l,p in d['p'].items() if d['title'].get(l))+'</urlset>\n')
+from email.utils import format_datetime as _fd
+for l,t in(('so','Som Rights'),('en','Som Rights (English)')):
+    W(l+'/rss.xml',f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>{t}</title><link>{B}{l}/</link><description>War run ah, cod xor ah. True news, free voice.</description><language>{l}</language>'+''.join(f'<item><title>{e(d["title"][l])}</title><link>{e(B+d["p"][l])}</link><guid>{e(B+d["p"][l])}</guid><pubDate>{_fd(datetime.datetime.fromtimestamp(d["date"]/1000,TZ))}</pubDate></item>' for d in A[:40] if l in d['p'] and d['title'].get(l))+'</channel></rss>\n')
 print(DBN,'articles,',len(seen),'story pages, index',round(len(h.encode())/1024,1),'KB')
 if OWN: print('plus',len(OWN),'own stories from warar/')
