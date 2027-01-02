@@ -29,7 +29,9 @@ for x in rows:
         if isinstance(d.get(k),dict): d[k]={a:b for a,b in d[k].items() if a in('so','en')}
     assert d.get('srcs') or d['cat']=='opinion','no source: '+d['id']
     # documents shown inside the text, no caption: docs=[{"f":"file in /dukumenti/","so":alt text,"en":alt text,"after":number of paragraphs before it}]
-    d['dh']={str(q['after']):f'<figure class="mf"><a href="/dukumenti/{quote(q["f"])}" target="_blank"><img src="/dukumenti/{quote(q["f"])}" alt="{e(q["so"])}" loading="lazy" style="max-height:none;aspect-ratio:auto;border:1px solid #c9c3b7;border-radius:4px"></a></figure>' for q in d.get('docs') or []}
+    d['dh']={str(q['after']):f'<figure class="mf"><a href="/dukumenti/{quote(q["f"])}" target="_blank"><img src="/dukumenti/{quote(q["f"])}" alt="{e(q["so"])}" loading="lazy" style="max-height:none;aspect-ratio:auto;border:1px solid #c9c3b7;border-radius:4px"></a></figure>' for q in d.get('docs') or [] if 'f' in q}
+    # news pictures inside the text, with caption and link: docs=[{"u":picture address,"to":page,"so":caption,"en":caption,"after":n}]
+    d['dh'].update({str(q['after'])+l:f'<figure class="mf"><a href="{e(q["to"])}" target="_blank" rel="noopener"><img src="{e(q["u"])}" alt="" loading="lazy" referrerpolicy="no-referrer"></a><figcaption>{e(q[l])}</figcaption></figure>' for q in d.get('docs') or [] if 'u' in q for l in('so','en')})
     if not d['dh']: del d['dh']
     A.append(d)
 DBN=N0;assert DBN,'no articles';OWN={}
@@ -111,7 +113,10 @@ def pic(d):
     p=d.get('pic')
     if isinstance(p,list) and len(p)==6 and all(isinstance(x,str) and x for x in p) and re.match(r'https://creativecommons\.org/[\w./-]+$',p[5]): return p
     k=d.get('photo') if d.get('photo') in PH else PD.get(d['cat']) or ('muqdisho' if d.get('focus') else 'qm');return PH[k]
-def img(p,w): return p[0] if p[0].startswith('/img/') else 'https://commons.wikimedia.org/wiki/Special:FilePath/'+quote(p[0])+f'?width={w}'
+# official US military pictures (public domain) come from DVIDS: pic[0] is the full picture address
+DV='https://d1ldvf68ux039x.cloudfront.net/thumbs/'
+def dvl(u): return 'https://www.dvidshub.net/image/'+re.search(r'/(\d{6,})/',u)[1]
+def img(p,w): return p[0] if p[0].startswith(('/img/',DV)) else 'https://commons.wikimedia.org/wiki/Special:FilePath/'+quote(p[0])+f'?width={w}'
 full=lambda u:B[:-1]+u if u.startswith('/') else u
 # rule set by the site's owner, 24 Dec 2026: never the same picture on two stories
 _u={}
@@ -152,7 +157,7 @@ def body(d,l):
             if '\n' in p or p.rstrip().endswith(':') or NDR['h'].match(hh) or nd: hd=f'<b>{e(hh)}</b>'+(' ' if nd and hh.endswith('?') and '\n' not in p and not p.rstrip().endswith(':') and not NDR['h'].match(hh) else '<br>')
         r+='<p>'+hd+'<br>'.join(e(y) for y in p.split('\n'))+'</p>'
         if i==0 and d.get('stats'): r+='<div class="st">'+''.join(f"<div><b>{e(s.get('n_en') if l=='en' and s.get('n_en') else s['n'])}</b><span>{e(s.get(l,''))}</span></div>" for s in d['stats'])+'</div>'
-        r+=(d.get('dh') or {}).get(str(i+1),'')
+        r+=((d.get('dh') or {}).get(str(i+1)+l) or (d.get('dh') or {}).get(str(i+1),''))
     q=(d.get('steps') or {}).get(l)
     if q: r+=f"<aside class=\"gl\"><h2>{e((d['steps'].get('t') or {}).get(l,''))}</h2><ol>"+''.join(f'<li>{e(x)}</li>' for x in q)+'</ol></aside>'
     return r
@@ -177,10 +182,10 @@ for n,d in enumerate(A):
         iso=lambda ms:datetime.datetime.fromtimestamp(ms/1000,TZ).isoformat()
         ld={'@context':'https://schema.org','@type':'NewsArticle','headline':T[:110],'datePublished':iso(d['date']),'dateModified':iso(d.get('updated') or d['date']),'inLanguage':l,'mainEntityOfPage':u,'image':[im],'author':{'@type':'Organization','name':'Som Rights','url':B},'publisher':{'@type':'Organization','name':'Som Rights','url':B}}
         head=f'<meta property="og:type" content="article"><meta property="og:site_name" content="Som Rights"><meta property="og:title" content="{e(T)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{e(u)}"><meta property="og:image" content="{e(im)}"><meta property="og:locale" content="{"so_SO" if l=="so" else "en_GB"}"><meta name="twitter:card" content="summary_large_image">'+''.join(f'<link rel="alternate" hreflang="{a}" href="{e(B+b)}">' for a,b in d['p'].items())+'<script type="application/ld+json">'+json.dumps(ld,ensure_ascii=False).replace('<','\\u003c')+'</script>'
-        cr=e(cap)+'. '+(('' if d['id'] in OWN or p[0].startswith('/img/d-') else X[l]['perm']+'.') if own else f'{X[l]["cr"]}: <a href="https://commons.wikimedia.org/wiki/File:{quote(p[0].replace(" ","_"))}" rel="noopener">{e(p[3])}</a> / Wikimedia Commons, <a href="{e(p[5])}" rel="noopener">{e(p[4])}</a>')
+        cr=e(cap)+'. '+(('' if d['id'] in OWN or p[0].startswith('/img/d-') else X[l]['perm']+'.') if own else f'{X[l]["cr"]}: <a href="{dvl(p[0])}" rel="noopener">{e(p[3])}</a> / DVIDS, <a href="{e(p[5])}" rel="noopener">{e(p[4])}</a>' if p[0].startswith(DV) else f'{X[l]["cr"]}: <a href="https://commons.wikimedia.org/wiki/File:{quote(p[0].replace(" ","_"))}" rel="noopener">{e(p[3])}</a> / Wikimedia Commons, <a href="{e(p[5])}" rel="noopener">{e(p[4])}</a>')
         why=(d.get('why') or {}).get(l);rel=[a for a in A if a is not d and l in a['p'] and a['cat']==d['cat']][:2];rel+=[a for a in A if a is not d and l in a['p'] and a not in rel][:4-len(rel)]
         ol='en' if l=='so' else 'so';alt=f'<a href="/{d["p"][ol]}" hreflang="{ol}" lang="{ol}">{"English" if ol=="en" else "Somali"}</a>' if ol in d['p'] else ''
-        main=f'<a class="k" href="/#cat-{d["cat"]}">{C[l][d["cat"]]}</a><h1>{e(T)}</h1><div class="m"><b>{(("Waxaa qoray " if l=="so" else "By ")+e(d["by"]) if d["id"] in OWN else e(d["by"])) if (d["cat"]=="opinion" or d["id"] in OWN) and d.get("by") else X[l]["by"]}</b><br>{X[l]["pub"]}: {day(d["date"],l)}</div><figure><img{" class=em" if own else ""} referrerpolicy="no-referrer" src="{e(img(p,960))}" alt="{e(cap)}"><figcaption>{"" if own else X[l]["fp"]+": "}{cr}</figcaption></figure><article>{body(d,l)}{"<p>"+e(why)+"</p>" if why else ""}{vb(d,l)}{d.get("flh","")}{glo(d,l)}</article><div class="s"><a class="w" target="_blank" rel="noopener" href="https://wa.me/?text={quote(T+chr(10)+u)}">WhatsApp</a><a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={quote(u,safe="")}">Facebook</a><button type="button" id="cp">{X[l]["cp"]}</button></div><section class="r"><h2>{X[l]["more"]}</h2>{"".join(card(a,l) for a in rel)}</section><script>document.getElementById("cp").onclick=async e=>{{const u={json.dumps(u)};try{{await navigator.clipboard.writeText(u);e.target.textContent={json.dumps(X[l]["cpd"],ensure_ascii=False)}}}catch{{prompt("",u)}}}}</script>'
+        main=f'<a class="k" href="/#cat-{d["cat"]}">{C[l][d["cat"]]}</a><h1>{e(T)}</h1><div class="m"><b>{(("Waxaa qoray " if l=="so" else "By ")+e(d["by"]) if d["id"] in OWN else e(d["by"])) if (d["cat"]=="opinion" or d["id"] in OWN) and d.get("by") else X[l]["by"]}</b><br>{X[l]["pub"]}: {day(d["date"],l)}</div><figure><img{" class=em" if own else ""} referrerpolicy="no-referrer" src="{e(img(p,960))}" alt="{e(cap)}"><figcaption>{"" if own or p[0].startswith(DV) else X[l]["fp"]+": "}{cr}</figcaption></figure><article>{body(d,l)}{"<p>"+e(why)+"</p>" if why else ""}{vb(d,l)}{d.get("flh","")}{glo(d,l)}</article><div class="s"><a class="w" target="_blank" rel="noopener" href="https://wa.me/?text={quote(T+chr(10)+u)}">WhatsApp</a><a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={quote(u,safe="")}">Facebook</a><button type="button" id="cp">{X[l]["cp"]}</button></div><section class="r"><h2>{X[l]["more"]}</h2>{"".join(card(a,l) for a in rel)}</section><script>document.getElementById("cp").onclick=async e=>{{const u={json.dumps(u)};try{{await navigator.clipboard.writeText(u);e.target.textContent={json.dumps(X[l]["cpd"],ensure_ascii=False)}}}catch{{prompt("",u)}}}}</script>'
         W(pn,page(l,T,desc,u,head,main,alt))
 for l in('so','en'):
     L=[d for d in A if l in d['p']];ti=X[l]['all'];ol='en' if l=='so' else 'so'
